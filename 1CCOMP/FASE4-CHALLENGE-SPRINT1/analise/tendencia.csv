@@ -1,0 +1,19 @@
+ativo_id,isa_nov,condicao,a,b,r2,desvio,tendencia,confianca,meses_ate_50,alerta
+CFTV-001,95.0,Normal,92.72,0.03,0.0,4.45,estável,—,,sem alerta
+CFTV-002,55.96,Atenção,82.58,-1.55,0.43,6.7,degradação lenta,média,10.1,programar manutenção antes do limite
+CFTV-003,88.3,Normal,92.34,0.05,0.0,5.34,estável,—,,sem alerta
+CFTV-004,53.16,Atenção,53.88,-0.86,0.16,7.58,variação alta,—,,variação alta: inspecionar
+CFTV-005,75.0,Atenção,77.08,-0.23,0.25,1.48,estável,—,,sem alerta
+PMV-001,97.5,Normal,94.87,0.23,0.05,3.72,estável,—,,sem alerta
+PMV-002,17.88,Crítica,50.79,-1.23,0.15,11.21,degradação lenta,—,,já crítica: regra da seção 6
+PMV-003,69.92,Atenção,79.17,-0.66,0.18,5.35,estável,—,,sem alerta
+PMV-004,87.5,Normal,96.73,-0.54,0.25,3.56,estável,—,,sem alerta
+SAT-001,92.5,Normal,95.99,-0.1,0.03,2.43,estável,—,,sem alerta
+SAT-002,56.32,Atenção,88.06,-2.37,0.79,4.58,degradação lenta,alta,5.1,programar manutenção antes do limite
+SAT-003,92.5,Normal,94.65,-0.09,0.01,3.21,estável,—,,sem alerta
+SCA-001,100.0,Normal,96.88,-0.29,0.07,4.11,estável,—,,sem alerta
+SCA-002,70.24,Atenção,86.29,-1.87,0.53,6.61,degradação lenta,alta,8.4,programar manutenção antes do limite
+SCA-003,97.5,Normal,95.49,-0.24,0.04,4.39,estável,—,,sem alerta
+CBX-001,60.96,Atenção,85.65,-1.92,0.66,5.23,degradação lenta,alta,7.6,programar manutenção antes do limite
+CBX-002,54.36,Atenção,47.04,0.58,0.09,7.11,variação alta,—,,variação alta: inspecionar
+CBX-003,100.0,Normal,93.56,0.15,0.03,3.14,estável,—,,sem alerta
