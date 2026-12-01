@@ -277,15 +277,211 @@ O CMA foi dividido em cinco camadas. Cada uma recebe o resultado da anterior, o 
 
 ## 7. Tendência e previsão (opção 3B)
 
-> **A preencher (Julio).** Regressão linear simples do índice ao longo dos meses: variáveis, exemplo com dados da base, inclinação e previsão de quando o índice cruza o limite.
+### 7.1 Objetivo
+
+O índice de saúde da seção 4 mostra como cada equipamento está em um mês. Ele não mostra para onde o equipamento está indo. A seção 3.4 já mostrou por que isso importa: no começo do ano os ativos em degradação são quase iguais aos normais, e só a evolução ao longo dos meses revela o problema. Esta seção mede essa evolução com **regressão linear simples** e estima em quantos meses o índice deve cruzar o limite crítico.
+
+A FHWA separa a análise descritiva, que descreve condições atuais e tendências, da análise preditiva, que usa modelos matemáticos para fazer afirmações sobre o estado futuro de um sistema. Um dos exemplos de pergunta preditiva dados no relatório é quais dispositivos podem falhar nos próximos três meses [[1]](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-24-091.pdf). O índice da seção 4 é descritivo. A tendência é o primeiro passo do CMA em direção ao preditivo.
+
+### 7.2 Dados usados
+
+A análise não precisa de dados novos. Ela usa o `historico.csv` e calcula o índice de cada equipamento em cada um dos 12 meses (dezembro de 2025 a novembro de 2026), com a fórmula da seção 4:
+
+$$
+ISA = 0{,}40D + 0{,}25A + 0{,}20F + 0{,}15M
+$$
+
+| Componente | Coluna do histórico | Regra |
+|---|---|---|
+| D, disponibilidade | `disponibilidade_pct` | usada diretamente (o mês faz o papel da janela de 30 dias) |
+| A, alarmes | `alarmes` | 100 × (1 − mín(alarmes ÷ 10; 1)) |
+| F, falhas | `falhas` | 100 × (1 − mín(falhas ÷ 5; 1)) |
+| M, preventiva | `dias_desde_preventiva` | atraso = dias desde a preventiva − 182, nunca negativo (preventiva semestral, seção 3.4); 100 × (1 − mín(atraso ÷ 30; 1)) |
+
+Exemplo para o `SAT-002` em novembro de 2026: disponibilidade de 93,3%, 18 alarmes, 4 falhas e 73 dias desde a preventiva (sem atraso). Assim, D = 93,3, A = 0, F = 20 e M = 100, e o ISA = 0,40 × 93,3 + 0,25 × 0 + 0,20 × 20 + 0,15 × 100 = **56,32**.
+
+> As regras de A, F e M devem ser as mesmas da seção 4. Se os limites do índice mudarem, basta alterar as constantes no início de [`analise/tendencia.py`](analise/tendencia.py), e a tendência é recalculada.
+
+### 7.3 Método
+
+A regressão linear simples ajusta aos 12 pontos a reta que deixa a menor soma dos erros ao quadrado (mínimos quadrados). O manual de estatística do NIST a descreve como o método de modelagem mais usado [[2]](https://itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm). A FHWA observa que modelos simples de regressão já permitem construir previsões e recomenda dominar a estatística descritiva antes de partir para aprendizado de máquina [[1]](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-24-091.pdf). Ajustar uma reta à degradação de um indicador e prolongá-la até um limite também é a base do modelo de degradação linear usado em manutenção preditiva para estimar a vida útil remanescente [[3]](https://www.mathworks.com/help/predmaint/ref/lineardegradationmodel.html).
+
+$$
+\widehat{ISA} = a + b \cdot x
+$$
+
+| Símbolo | Significado | Cálculo |
+|---|---|---|
+| $x$ | mês, de 0 (dez/2025) a 11 (nov/2026) | variável independente |
+| $y$ | ISA do mês | variável dependente |
+| $b$ | inclinação: pontos de ISA perdidos ou ganhos por mês | $\sum (x_i - \bar{x})(y_i - \bar{y}) \div \sum (x_i - \bar{x})^2$ |
+| $a$ | ISA estimado no mês 0 | $\bar{y} - b\,\bar{x}$ |
+| $R^2$ | quanto da variação do ISA a reta explica (0 a 1) | $1 - \sum (y_i - \hat{y}_i)^2 \div \sum (y_i - \bar{y})^2$ |
+| $s_e$ | desvio dos resíduos: quanto os pontos costumam se afastar da reta | $\sqrt{\sum (y_i - \hat{y}_i)^2 \div (n - 2)}$ |
+
+A reta cruza um limite $L$ no mês $t_L = (L - a) \div b$. Subtraindo o mês atual (11), temos quantos meses faltam. O limite usado é **50**, a entrada na condição crítica da seção 4.
+
+### 7.4 Regras de interpretação
+
+O histórico mensal tem bastante ruído. Uma única falha a mais em um mês tira 4 pontos do índice (0,20 × 20), e os alarmes variam bastante de um mês para outro. Por isso as regras foram calibradas para não confundir esse ruído com degradação. Elas são aplicadas nesta ordem:
+
+| Ordem | Condição | Resultado |
+|---|---|---|
+| 1 | menos de 6 meses de histórico | sem previsão |
+| 2 | ISA atual abaixo de 50 | já crítico: vale a regra da seção 6 |
+| 3 | $s_e$ maior que 7 pontos | **variação alta**: os meses oscilam demais para uma reta; inspecionar |
+| 4 | $b$ maior que −1 ponto/mês | **estável** |
+| 5 | $R^2$ menor que 0,30 | queda sem padrão claro: acompanhar |
+| 6 | reta cruza 50 em até 3 meses | **risco iminente**: sobe um nível de prioridade |
+| 7 | reta cruza 50 em até 12 meses | **programar manutenção antes do limite** |
+| 8 | cruza 50 depois de 12 meses | acompanhar |
+
+Quando há projeção, a confiança é alta com $R^2$ a partir de 0,50 e média entre 0,30 e 0,50. Uma queda de −3 pontos/mês ou mais é chamada de degradação acelerada.
+
+**Como os limites foram escolhidos:**
+
+- **Inclinação mínima de −1 ponto/mês.** Nos equipamentos normais o desvio dos resíduos fica em torno de 4 pontos. Com 12 meses, isso dá um erro-padrão da inclinação de cerca de 4 ÷ √143 ≈ 0,33 ponto/mês. Uma queda de 1 ponto/mês é três vezes esse valor, ou seja, dificilmente é só ruído. Na base, a maior queda entre os normais é de −0,54.
+- **Desvio máximo de 7 pontos.** Os normais ficam entre 1,5 e 5,3, e os em degradação entre 4,6 e 6,7. Acima de 7 só aparecem séries que pulam de meses sem falha para meses com três ou mais falhas, o que indica um problema crônico ou intermitente, e não um desgaste gradual.
+- **Horizontes de 3 e 12 meses.** Três meses é o prazo que consideramos razoável para organizar uma intervenção (peça, equipe e liberação de faixa). Doze meses é o tamanho do histórico: projetar mais longe do que se observou é extrapolação pouco confiável.
+
+Esses valores foram ajustados olhando a coluna `cenario_simulado`. Com dados reais, precisam ser revistos por tipo de equipamento. A tendência **só pode aumentar** a prioridade de um equipamento, nunca diminuí-la. Uma falha aberta, como a do `PMV-002`, continua sendo tratada pela regra da seção 6.
+
+### 7.5 Exemplo: SAT-002
+
+O `SAT-002` (SP-330 km 55, cenário de degradação) é o equipamento com a queda mais regular da base.
+
+| Mês | dez | jan | fev | mar | abr | mai | jun | jul | ago | set | out | nov |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| $x$ | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+| ISA | 92,50 | 80,00 | 80,68 | 80,80 | 85,00 | 75,00 | 68,74 | 75,00 | 70,16 | 66,12 | 70,32 | 56,32 |
+
+1. $\bar{x} = 5{,}5$ e $\bar{y} = 75{,}05$
+2. $\sum (x_i - \bar{x})(y_i - \bar{y}) = -338{,}24$ e $\sum (x_i - \bar{x})^2 = 143$
+3. $b = -338{,}24 \div 143 = -2{,}37$ pontos por mês
+4. $a = 75{,}05 - (-2{,}37 \times 5{,}5) = 88{,}06$
+5. $R^2 = 0{,}79$ e $s_e = 4{,}58$: queda consistente, confiança alta
+6. $t_{50} = (50 - 88{,}06) \div (-2{,}37) = 16{,}09$, ou seja, **5,1 meses depois de novembro**, por volta de abril de 2027
+
+O `SAT-002` está em Atenção e, sem intervenção, deve chegar à condição crítica em cerca de cinco meses. O alerta é **programar manutenção antes do limite**. Os componentes de novembro mostram a causa: disponibilidade ainda alta (93,3), mas alarmes no máximo (A = 0) e quatro falhas no mês (F = 20).
+
+### 7.6 Resultado para os 18 equipamentos
+
+Gerado por `python3 analise/tendencia.py`, que também grava [`analise/tendencia.csv`](analise/tendencia.csv).
+
+| Ativo | Cenário | Criticidade | ISA nov/26 | Condição | $b$ (pts/mês) | $R^2$ | $s_e$ | Meses até 50 | Alerta de tendência |
+|---|---|---|---|---|---|---|---|---|---|
+| PMV-002 | crítico | alta | 17,9 | Crítica | −1,23 | 0,15 | 11,2 | — | já crítico |
+| CFTV-004 | crítico | média | 53,2 | Atenção | −0,86 | 0,16 | 7,6 | — | variação alta: inspecionar |
+| CBX-002 | crítico | baixa | 54,4 | Atenção | +0,58 | 0,09 | 7,1 | — | variação alta: inspecionar |
+| CFTV-002 | degradação | alta | 56,0 | Atenção | −1,55 | 0,43 | 6,7 | 10,1 | programar manutenção |
+| SAT-002 | degradação | baixa | 56,3 | Atenção | −2,37 | 0,79 | 4,6 | 5,1 | programar manutenção |
+| CBX-001 | degradação | alta | 61,0 | Atenção | −1,92 | 0,66 | 5,2 | 7,6 | programar manutenção |
+| PMV-003 | degradação | média | 69,9 | Atenção | −0,66 | 0,18 | 5,4 | — | sem alerta (estável) |
+| SCA-002 | degradação | média | 70,2 | Atenção | −1,87 | 0,53 | 6,6 | 8,4 | programar manutenção |
+| CFTV-005 | normal | média | 75,0 | Atenção | −0,23 | 0,25 | 1,5 | — | sem alerta (estável) |
+| PMV-004 | normal | baixa | 87,5 | Normal | −0,54 | 0,25 | 3,6 | — | sem alerta |
+| CFTV-003 | normal | baixa | 88,3 | Normal | +0,05 | 0,00 | 5,3 | — | sem alerta |
+| SAT-001 | normal | média | 92,5 | Normal | −0,10 | 0,03 | 2,4 | — | sem alerta |
+| SAT-003 | normal | baixa | 92,5 | Normal | −0,09 | 0,01 | 3,2 | — | sem alerta |
+| CFTV-001 | normal | alta | 95,0 | Normal | +0,03 | 0,00 | 4,4 | — | sem alerta |
+| PMV-001 | normal | alta | 97,5 | Normal | +0,23 | 0,05 | 3,7 | — | sem alerta |
+| SCA-003 | normal | baixa | 97,5 | Normal | −0,24 | 0,04 | 4,4 | — | sem alerta |
+| SCA-001 | normal | alta | 100,0 | Normal | −0,29 | 0,07 | 4,1 | — | sem alerta |
+| CBX-003 | normal | média | 100,0 | Normal | +0,15 | 0,03 | 3,1 | — | sem alerta |
+
+![Tendência do ISA](docs/tendencia-isa.png)
+
+**Comparação com o gabarito.** Nenhum dos dez equipamentos normais recebe alerta de tendência. Quatro dos cinco em degradação (`SAT-002`, `CBX-001`, `SCA-002` e `CFTV-002`) são apontados enquanto ainda estão acima de 50, entre 5 e 10 meses antes de cruzarem o limite. Os três críticos aparecem como "já crítico" ou "variação alta".
+
+**O caso da seção 3.4.** O `CFTV-005` (174 alarmes no ano e nenhuma falha) fica em Atenção pelo índice, porque os alarmes zeram a nota A. Mas a reta é praticamente plana: não há degradação. Já o `CFTV-002`, com menos alarmes, perde 1,55 ponto por mês e deve cruzar 50 em cerca de 10 meses. A tendência coloca os dois na ordem certa, que um indicador baseado só em alarmes inverteria.
+
+**O que a regressão não pegou.** O `PMV-003` está em degradação, mas a queda dele é lenta e irregular ($b = -0{,}66$, $R^2 = 0{,}18$) e não passa pelo filtro de −1 ponto/mês. Ele não fica sem atenção, porque o índice já o coloca na condição Atenção e as regras da seção 6 tratam disso. A tendência complementa o índice; não o substitui.
+
+**Um cuidado com o último mês.** O `CFTV-002` fechou novembro com ISA 56,0, bem abaixo do valor da reta naquele mês (65,6), porque teve 4 falhas. A reta suaviza meses isolados, o que evita alarmes falsos, mas também demora a reagir a uma piora brusca. Por isso o painel mostra os pontos reais junto com a reta, e os alarmes em tempo real continuam necessários.
+
+### 7.7 Como executar e testar
+
+```bash
+python3 analise/tendencia.py                    # tabela da seção 7.6 e analise/tendencia.csv
+python3 -m unittest analise/test_tendencia.py   # 8 testes
+python3 docs/gerar_graficos.py                  # figuras das seções 7 e 8 (requer matplotlib)
+```
+
+O cálculo usa apenas a biblioteca padrão do Python, como definido no plano da seção 10, e a regressão é feita pela fórmula, sem biblioteca pronta. Os testes conferem:
+
+- a regressão numa reta conhecida;
+- o índice nos três exemplos da seção 4 (96,83; 68,00; 22,50);
+- a classificação sem arredondamento (79,995 é Atenção);
+- o resultado contra o gabarito da base: normais sem alerta, os quatro em degradação apontados e o `PMV-002` crítico;
+- os números do exemplo do `SAT-002`.
+
+O matplotlib é usado só para desenhar as figuras deste documento.
+
+### 7.8 Limitações
+
+- **A degradação foi simulada em linha reta** (seção 3.4), o que favorece a regressão linear. Equipamentos reais podem se desgastar devagar e depois piorar de uma vez. Se, com dados reais, os resíduos mostrarem uma curva, vale testar um modelo exponencial e compará-lo com a reta.
+- **Uma manutenção corretiva grande deveria reiniciar a série**, porque o equipamento volta a outro patamar. Como na base as corretivas são reparos pontuais, usamos os 12 meses inteiros. Na Sprint 2, a série deve passar a começar após uma substituição ou reforma.
+- **Falhas súbitas** (raio, colisão, vandalismo) não deixam tendência. Para elas, o que vale são os alarmes e o estado operacional.
+- **A previsão depende da qualidade dos dados.** A FHWA cita exatidão, completude, confiabilidade, relevância e atualidade como requisitos [[1]](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-24-091.pdf).
 
 ## 8. Painel operacional
 
-> **A preencher (Julio).** Funcionalidades e visualizações: gráficos de tendência, comparação dos índices de saúde e mapa dos ativos.
+### 8.1 O que o painel precisa responder
+
+O painel foi pensado para o gestor de manutenção responder, numa tela só, a quatro perguntas: o que está ruim agora, o que vai piorar nos próximos meses, onde estão esses equipamentos e o que fazer primeiro.
+
+A FHWA observa que os equipamentos de sistemas inteligentes de transporte normalmente não têm uma métrica de desempenho formalmente estabelecida. A saúde deles costuma ser acompanhada por condição, disponibilidade, confiabilidade, MTBF e MTTR [[4]](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf). Por isso o painel mostra o índice junto com os componentes que o formam, e não só o número final.
+
+### 8.2 Simulação do painel com a base
+
+A imagem abaixo foi gerada a partir da base e de `analise/tendencia.py`, com os resultados de novembro de 2026. Ela mostra a tela proposta; a versão interativa é construída na Sprint 2 (etapa 7 da seção 10).
+
+![Painel operacional do CMA](docs/painel-cma.png)
+
+| Área | Conteúdo | Para que serve |
+|---|---|---|
+| Filtros | rodovia, tipo, criticidade e período | valem para a tela inteira |
+| Indicadores | total de ativos, quantos em cada condição, quantos com queda até 50 em 12 meses e quantos com variação alta | visão geral em poucos segundos; na base: 9 Normais, 8 em Atenção, 1 Crítico, 4 com queda prevista e 2 com variação alta |
+| ① Tendência | ISA mensal do ativo selecionado, reta, projeção até 50, estatísticas da regressão e os componentes D, A, F e M do último mês | mostrar para onde o equipamento vai e por quê |
+| ② Comparação | ISA de novembro de todos os ativos, do pior para o melhor, com uma seta de tendência | comparar os índices e ver onde agir |
+| ③ Mapa | posição de cada ativo pela latitude e longitude do cadastro | ver se os problemas se concentram num trecho e planejar a rota da equipe |
+| ④ Fila de manutenção | ativo, condição, criticidade, tendência, meses até 50 e ação | transformar o diagnóstico em ordem de trabalho |
+
+### 8.3 Decisões de visualização
+
+- **Gráfico de tendência.** Mostra os pontos reais e a reta juntos, com a projeção tracejada e o fundo colorido pelas faixas da seção 4. Assim o gestor vê o ritmo da queda e também um mês fora da curva, como o novembro do `CFTV-002`. Ao clicar num ativo na comparação, no mapa ou na fila, o gráfico passa a mostrar aquele equipamento.
+- **Comparação em barras horizontais**, ordenadas do pior para o melhor. Os 18 identificadores ficam legíveis no eixo vertical, e quem precisa de atenção fica no topo. Ao lado de cada barra aparecem o valor, a condição e a seta: ↓ para queda de pelo menos 1 ponto por mês, → para estável e ~ para variação alta.
+- **Condição indicada por cor, símbolo e texto** (● Normal, ▲ Atenção, ■ Crítica), para não depender só da cor (daltonismo, impressão em preto e branco).
+- **Criticidade separada da condição.** No mapa, a condição define a cor e o símbolo, e a criticidade define o tamanho do marcador. Seguindo a seção 3.2, um ativo pode estar bem e ser crítico, ou estar mal e ter pouco impacto.
+- **Mapa.** Usa as coordenadas do cadastro, que são aproximadas (seção 3.1). Na Sprint 2 ele vira um mapa interativo sobre a base cartográfica. É o tipo de visualização que a FHWA documenta em agências de transporte: mapas de pontos em SIG com ícones de status por cor e informações de ordem de serviço [[4]](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf).
+- **Fila.** A ordem e as ações da imagem são um exemplo, porque as definitivas vêm das regras da seção 6. A proposta desta seção é como a tendência entra: dentro do mesmo nível de prioridade, vai primeiro quem chega antes a 50, e um "risco iminente" sobe o equipamento um nível. Como esperado pelo gabarito (seção 10), o `PMV-002` aparece no topo.
+
+### 8.4 Implementação na Sprint 2
+
+O painel corresponde às etapas 5 e 7 do plano da seção 10. Propomos:
+
+| Necessidade | Ferramenta | Motivo |
+|---|---|---|
+| Cálculo do índice e da tendência | `analise/tendencia.py` (biblioteca padrão) | já existe e está testado |
+| Interface do painel | Streamlit | monta a tela em Python, com filtros prontos, sem front-end separado |
+| Gráficos interativos | Plotly | passar o mouse sobre um mês mostra o valor e os componentes |
+| Mapa interativo | Folium | marcadores sobre o mapa real, com as informações do ativo ao clicar |
+
+Essas são as bibliotecas que sugerimos para a escolha prevista na seção 10.
 
 ## 9. Papel da análise computacional e da Inteligência Artificial
 
-> **A preencher (Julio).** O que é calculado por regra e fórmula, onde entra a previsão e qual o papel da IA na solução.
+O CMA combina três tipos de processamento, cada um com um papel diferente:
+
+| Tipo | O que faz | Onde está | Pode ser explicado como |
+|---|---|---|---|
+| Regras e fórmulas fixas | validação dos registros, cálculo do índice, condição Normal/Atenção/Crítica, matriz condição × criticidade | seções 4 e 6 | "o índice é 56,32 porque D = 93,3, A = 0, F = 20 e M = 100" |
+| Modelo ajustado aos dados | regressão linear do índice: a inclinação e o intercepto de cada equipamento vêm do histórico dele | seção 7 | "a reta perde 2,37 pontos por mês e chega a 50 em cerca de 5 meses" |
+| Decisão humana | confirmar a ação, programar a equipe e registrar o serviço executado | fila e ciclo da seção 5 | o sistema recomenda; o gestor decide |
+
+A regressão linear é a forma mais simples de **aprendizado supervisionado**. Ninguém escreve à mão a inclinação de cada equipamento: o modelo a aprende com os dados históricos, e isso é o que permite ao CMA fazer uma previsão em vez de apenas descrever o presente. Escolhemos o modelo mais simples de propósito. Cada número da previsão pode ser refeito com a tabela da seção 7.5, o que atende à exigência de decisões **rastreáveis** da pergunta central.
+
+Modelos mais complexos (por exemplo, um classificador que estime a chance de falha no próximo mês a partir dos componentes) fazem sentido mais adiante. Para isso é preciso, antes, ter histórico real e comparar as previsões com as falhas que de fato aconteceram, contando alertas falsos e falhas não sinalizadas. O ciclo da seção 5, em que cada manutenção volta ao sistema como registro, é o que vai produzir esses dados. A IA, nessa visão, apoia a decisão do gestor e não a substitui.
 
 ## 10. Plano para a Sprint 2
 
@@ -323,3 +519,13 @@ docs/
 ## Referências
 
 > **A preencher (todos).** Cada fonte citada precisa ter sido aberta e conferida por quem a usou.
+
+### Seções 7 a 9 (Julio)
+
+1. SHAH, V.; PECHEUX, B.; KRAEMER, S.; LEDBETTER, G. **Predictive Analytics for Traffic Management Systems**. Washington, DC: Federal Highway Administration, 2024. (FHWA-HRT-24-091). Disponível em: https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-24-091.pdf. Acesso em: 1 dez. 2026.
+
+2. NIST/SEMATECH. **e-Handbook of Statistical Methods**: 4.1.4.1 Linear Least Squares Regression. Gaithersburg: National Institute of Standards and Technology. Disponível em: https://itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm. Acesso em: 1 dez. 2026.
+
+3. MATHWORKS. **linearDegradationModel**: Predictive Maintenance Toolbox. Natick: The MathWorks. Disponível em: https://www.mathworks.com/help/predmaint/ref/lineardegradationmodel.html. Acesso em: 1 dez. 2026.
+
+4. BIRRIEL, E.; LUKASIK, D.; CLEARY, C.; CLARK, T.; MALONE, T. **Performance Measures and Health Index of Intelligent Transportation Systems Assets**. Washington, DC: Federal Highway Administration, 2022. (FHWA-HOP-20-025). Disponível em: https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf. Acesso em: 1 dez. 2026.
