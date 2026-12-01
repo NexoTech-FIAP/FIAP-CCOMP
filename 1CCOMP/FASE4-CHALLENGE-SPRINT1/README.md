@@ -14,11 +14,90 @@ Opções de aprofundamento escolhidas: **1A** (análise de equipamentos), **2C**
 
 ## 1. Problema e contexto
 
-> **A preencher (Jessica).** Descrição do problema da Motiva e do contexto do desafio.
+A Motiva é uma empresa brasileira de infraestrutura de mobilidade, com atuação nos segmentos rodoviário, ferroviário e metroviário. No setor rodoviário, diferentes equipamentos tecnológicos apoiam o monitoramento das vias e as atividades operacionais, contribuindo para a segurança e a continuidade dos serviços. Entre eles estão as câmeras de monitoramento (CFTV), os painéis de mensagens variáveis (PMV), os sistemas de análise de tráfego (SAT), as estações meteorológicas (SCA) e os telefones de emergência (Callbox).
+
+O desafio está em reunir e interpretar as informações geradas por esses equipamentos, que podem estar distribuídas em diferentes sistemas e registros. Sem uma visão integrada, torna-se mais difícil identificar anomalias, distinguir alarmes por relevância e reconhecer sinais de degradação antes que comprometam o funcionamento dos ativos.
+
+Nesse contexto, o Challenge propõe o desenvolvimento de um **Centro Inteligente de Monitoramento de Ativos (CMA)**, orientado à integração de dados e ao apoio às decisões de manutenção.
+
+**Problema central:** Como transformar dados de condição de ativos rodoviários em decisões de manutenção preditiva, rastreáveis e orientadas por risco, por meio de um Centro Inteligente de Monitoramento de Ativos?
 
 ## 2. Frente 1 · Equipamentos, falhas e tipos de manutenção (opção 1A)
 
-> **A preencher (Jessica).** CFTV, PMV, SAT, SCA e Callbox: função, falhas, dados monitorados e impacto da indisponibilidade; manutenção corretiva, preventiva e preditiva.
+### 2.1 Equipamentos rodoviários
+
+Os equipamentos tecnológicos utilizados nas operações rodoviárias desempenham funções distintas, mas complementares. Seu funcionamento contribui para o acompanhamento das condições da rodovia, a comunicação com os usuários, a identificação de ocorrências e o suporte às decisões operacionais.
+
+Para esta análise, foram considerados cinco tipos de equipamentos:
+
+**a) Câmeras de monitoramento (CFTV)**
+
+Permitem acompanhar visualmente as condições da rodovia e auxiliar na identificação de acidentes, veículos parados e outras ocorrências. Contribuem para o monitoramento operacional e para o suporte à resposta a incidentes.
+
+**b) Painéis de mensagens variáveis (PMV)**
+
+São utilizados para transmitir informações, orientações e alertas aos motoristas. Contribuem para a comunicação com os usuários e para a divulgação de informações relevantes sobre as condições da via.
+
+**c) Sistemas de análise de tráfego (SAT)**
+
+Coletam informações sobre o fluxo de veículos, como volume e velocidade. Esses dados apoiam o acompanhamento das condições do tráfego e a identificação de alterações no fluxo rodoviário.
+
+**d) Estações meteorológicas (SCA)**
+
+Registram informações sobre as condições meteorológicas, como temperatura, umidade, precipitação e vento. Esses dados auxiliam na identificação de condições climáticas que podem interferir na operação rodoviária.
+
+**e) Telefones de emergência (Callbox)**
+
+Permitem que os usuários solicitem auxílio em situações de emergência. São recursos de comunicação importantes para o atendimento e o encaminhamento de ocorrências.
+
+### 2.2 Possíveis falhas, dados monitoráveis e impactos operacionais
+
+A análise das condições dos equipamentos deve considerar não apenas sua disponibilidade ou conexão com o sistema, mas também sua capacidade de cumprir adequadamente a função para a qual foram instalados.
+
+| Equipamento | Possíveis falhas | Dados que podem ser monitorados | Consequências da indisponibilidade |
+|---|---|---|---|
+| **CFTV** | Perda de imagem, baixa qualidade, falha de alimentação ou comunicação. | Estado de conexão, última comunicação, disponibilidade do vídeo, qualidade da imagem, alarmes e histórico de manutenção. | Dificuldade para identificar ou confirmar acidentes e outras ocorrências na rodovia. |
+| **PMV** | Painel apagado, falha de módulos, interrupção de comunicação ou exibição de mensagens incorretas. | Estado de funcionamento, última comunicação, alarmes, temperatura e confirmação da mensagem exibida. | Motoristas podem deixar de receber orientações importantes ou receber informações inadequadas. |
+| **SAT** | Falha de sensores, contagens incorretas, classificação inadequada ou interrupção na transmissão de dados. | Volume de veículos por intervalo, velocidade, classificação, ausência de registros e valores inconsistentes. | Redução da capacidade de acompanhar o tráfego e identificar alterações no fluxo de veículos. |
+| **SCA** | Leituras incorretas, falha de sensores, perda de comunicação ou ausência de atualização. | Temperatura, umidade, precipitação, vento, visibilidade, última atualização e consistência das leituras. | Dificuldade para identificar condições meteorológicas adversas e apoiar decisões operacionais. |
+| **Callbox** | Falha no botão, ausência de comunicação, problemas de alimentação ou bateria e falha no atendimento. | Testes periódicos de chamada, estado de comunicação, tensão da bateria, alarmes e histórico de manutenção. | Usuários podem não conseguir solicitar auxílio pelo equipamento, provocando atrasos na comunicação de emergências. |
+
+### 2.3 Importância da qualidade dos dados
+
+Um equipamento conectado não necessariamente está funcionando de maneira adequada. Uma câmera pode transmitir imagens com baixa qualidade; um painel pode permanecer ligado e exibir informações incorretas; um sistema de tráfego pode transmitir dados inconsistentes.
+
+Por isso, o monitoramento deve considerar a qualidade, a atualização e a coerência das informações, além do estado de conexão. Essa abordagem permite identificar problemas que poderiam passar despercebidos em uma verificação limitada à disponibilidade do equipamento.
+
+### 2.4 Diferenças entre manutenção corretiva, preventiva e preditiva
+
+As estratégias de manutenção diferem principalmente quanto ao momento da intervenção e aos critérios utilizados para identificar a necessidade de reparo ou substituição dos componentes.
+
+| Tipo de manutenção | Característica | Benefícios | Limitações |
+|---|---|---|---|
+| **Corretiva** | Realizada após a identificação de uma falha. | Restabelece o funcionamento do equipamento. | Pode provocar indisponibilidade e exigir intervenções emergenciais. |
+| **Preventiva** | Realizada em intervalos de tempo ou ciclos previamente definidos. | Reduz a possibilidade de falhas inesperadas e permite planejar intervenções. | Pode gerar intervenções desnecessárias ou não identificar problemas surgidos entre os períodos de inspeção. |
+| **Preditiva** | Baseada no acompanhamento das condições e do comportamento do equipamento. | Permite identificar sinais de degradação e planejar intervenções antes da ocorrência de uma falha funcional. | Depende da qualidade dos dados, do histórico de funcionamento e de critérios confiáveis de análise. |
+
+### 2.5 Benefícios do monitoramento contínuo
+
+O acompanhamento contínuo das condições dos ativos permite observar alterações no funcionamento, identificar comportamentos fora do padrão e acompanhar tendências de degradação.
+
+Quando essas informações são organizadas e analisadas ao longo do tempo, podem contribuir para:
+
+- Identificar anomalias com maior antecedência.
+- Reconhecer falhas que não são percebidas apenas pelo estado de conexão.
+- Acompanhar a evolução das condições dos equipamentos.
+- Planejar intervenções de manutenção de forma mais adequada.
+- Reduzir o risco de indisponibilidade inesperada.
+- Apoiar decisões considerando a condição do ativo e seu impacto operacional.
+
+### 2.6 Síntese da análise e relação com o CMA
+
+A análise dos equipamentos demonstra que cada ativo possui uma função específica na operação rodoviária e, consequentemente, diferentes possibilidades de falha e impactos operacionais. Por isso, o acompanhamento de suas condições exige indicadores compatíveis com suas características e funções.
+
+Nesse cenário, o **Centro Inteligente de Monitoramento de Ativos (CMA)** busca integrar informações, identificar anomalias, acompanhar indicadores de saúde e apoiar a priorização das intervenções de manutenção considerando riscos e impactos operacionais.
+
+O levantamento apresentado nesta etapa fornece uma base técnica para a definição dos indicadores de condição dos equipamentos e para o desenvolvimento das próximas etapas da solução.
 
 ## 3. Dados usados para acompanhar os equipamentos
 
