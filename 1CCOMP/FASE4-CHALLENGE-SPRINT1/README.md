@@ -249,7 +249,117 @@ Quatro meses do `CFTV-002` no histórico:
 
 ## 4. Frente 2 · Índice de saúde e organização dos registros (opção 2C)
 
-> **A preencher (Guilherme).** Variáveis, pesos justificados, fórmula do índice de 0 a 100 e cálculo em três equipamentos da base; organização dos registros com busca e ordenação.
+### 4.1 Objetivo e contexto
+
+O Centro Inteligente de Monitoramento de Ativos Rodoviários (CMA) precisa transformar registros de equipamentos em informações comparáveis e úteis para a manutenção. Esta proposta define um **Índice de Saúde do Ativo (ISA)** entre 0 e 100: quanto maior o valor, melhores as condições observadas no período. O modelo é uma proposta inicial para discussão da equipe, não um padrão da Motiva nem uma fórmula validada em operação.
+
+A FHWA apresenta disponibilidade, condição, histórico de manutenção e falhas como informações úteis para acompanhar ativos de sistemas inteligentes de transporte. A mesma fonte ressalta que a condição pode ser avaliada de diferentes maneiras; portanto, não existe uma única métrica universal para todos os dispositivos. [FHWA-HOP-20-025](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf)
+
+### 4.2 Dados necessários
+
+A FHWA recomenda manter um inventário atualizado, com identificação, localização, estado, características técnicas e histórico de manutenção, além de verificar a qualidade dos registros. [FHWA-HRT-25-031](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-25-031.pdf)
+
+| Grupo | Campos propostos | Finalidade |
+| --- | --- | --- |
+| Cadastro | ID único, tipo, fabricante, modelo, data de instalação, rodovia, km, sentido e coordenadas | Identificar e localizar o ativo. |
+| Operação | Estado atual, horário da última comunicação e histórico de tempo funcional e indisponível | Conhecer o funcionamento e calcular disponibilidade. |
+| Ocorrências | ID do evento, ativo, início, fim, tipo, severidade, origem e descrição | Identificar alarmes relevantes e falhas. |
+| Manutenção | ID da ordem, ativo, tipo, data prevista, data executada, ação e responsável | Consultar o histórico e verificar manutenção preventiva vencida. |
+| Gestão | Criticidade operacional, motivo da classificação e responsável pela avaliação | Apoiar a priorização, separadamente do índice de saúde. |
+
+O cálculo abaixo usa uma **janela móvel de 30 dias** encerrada no horário da avaliação. Em um exemplo de 30 dias completos, há 720 horas. O histórico deve conservar eventos e resultados anteriores; sobrescrever apenas o estado atual impediria analisar a evolução.
+
+### 4.3 Variáveis e normalização
+
+Cada componente recebe uma nota de 0 a 100. Os limites de 10 alarmes, 5 falhas e 30 dias são **hipóteses didáticas**, a calibrar por tipo de equipamento, histórico e especialistas. Não foram extraídos como limites recomendados pela FHWA.
+
+| Componente | Dados de entrada e regra | Nota |
+| --- | --- | --- |
+| **D — disponibilidade** | Horas funcionais ÷ 720 × 100. Considerar funcional quando o serviço essencial do equipamento estiver comprovadamente funcionando; uma janela de 30 dias completos tem 720 h. | D = 100 × horas funcionais / 720 |
+| **A — alarmes** | Quantidade de episódios distintos de alarme relevante iniciados na janela, após deduplicação; excluir alertas informativos. | A = 100 × (1 − mín(alarmes / 10, 1)) |
+| **F — falhas** | Quantidade de ocorrências distintas de falha funcional confirmada iniciadas na janela. Uma falha com vários alarmes conta uma vez em F. | F = 100 × (1 − mín(falhas / 5, 1)) |
+| **M — manutenção preventiva** | Dias de atraso da preventiva obrigatória mais antiga ainda pendente na data do cálculo. Se nenhuma estiver vencida, atraso = 0. | M = 100 × (1 − mín(dias de atraso / 30, 1)) |
+
+Para D, períodos de indisponibilidade planejada contam como indisponíveis neste protótipo, e intervalos sobrepostos são contabilizados uma única vez. Um teste de conectividade, sozinho, não comprova que a função essencial esteja funcionando: por exemplo, uma câmera pode responder à rede e não transmitir imagem útil. A definição de funcionamento deve ser ajustada a cada tipo de ativo. A FHWA descreve o acompanhamento de disponibilidade e sugere registrar alarmes e reparos de equipamentos como câmeras. [FHWA-HOP-20-025](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf)
+
+**Qualidade mínima:** calcular o ISA apenas se houver dados de funcionamento suficientes para cobrir pelo menos 95% da janela, histórico de alarmes e falhas disponível e dados confiáveis sobre preventivas. Se algum requisito faltar, exibir **“dados insuficientes”**, informar a lacuna e solicitar verificação; ausência de registro não significa ausência de falha. Esse limite de cobertura também é uma hipótese inicial. Dados ausentes não devem ser tratados como horas funcionais. A disponibilidade, quando calculada com cobertura parcial suficiente, usa horas funcionais divididas pelas horas com estado conhecido, e deve exibir a cobertura; os exemplos abaixo têm 100% de cobertura.
+
+### 4.4 Fórmula proposta
+
+$$
+ISA = 0{,}40D + 0{,}25A + 0{,}20F + 0{,}15M
+$$
+
+Os pesos somam 1 e, com as notas limitadas entre 0 e 100, o resultado também fica nesse intervalo. A disponibilidade tem o maior peso (40%) porque mede a perda de serviço. Os alarmes (25%) ajudam a captar sinais antes da falha funcional, e as falhas confirmadas (20%) registram ocorrências já verificadas. O atraso da preventiva (15%) indica exposição adicional ao risco. Todos os pesos são escolhas iniciais da equipe a serem validadas.
+
+Alarmes, falhas e indisponibilidade podem representar o mesmo evento. Assim, o modelo pode penalizá-lo mais de uma vez; é necessário revisar a correlação e os pesos com dados reais. O ISA **não é probabilidade de falha**, não estima vida útil restante e não prevê sozinho quando ocorrerá uma falha.
+
+### 4.5 Exemplos didáticos do Notion
+
+Os dados, locais e equipamentos a seguir são fictícios e servem apenas para demonstrar o cálculo. Todos têm registros completos para as 720 horas e uma avaliação de preventiva disponível.
+
+| Ativo | Tipo e localização fictícia | Horas funcionais | Alarmes relevantes | Falhas confirmadas | Atraso da preventiva |
+| --- | --- | --- | --- | --- | --- |
+| CFTV-01 | Câmera, rodovia A, km 10 | 708 | 1 | 0 | 0 dias |
+| PMV-02 | Painel de mensagens variáveis, rodovia A, km 25 | 648 | 5 | 2 | 15 dias |
+| SCA-03 | Estação meteorológica, rodovia B, km 40 | 360 | 9 | 5 | 45 dias |
+
+| Ativo | D | A | F | M | ISA | Condição proposta |
+| --- | --- | --- | --- | --- | --- | --- |
+| CFTV-01 | 98,33 | 90 | 100 | 100 | **96,83** | Normal |
+| PMV-02 | 90 | 50 | 60 | 50 | **68,00** | Atenção |
+| SCA-03 | 50 | 10 | 0 | 0 | **22,50** | Crítica |
+
+**Demonstração para o PMV-02:** D = 648/720 × 100 = 90; A = 100 × (1 − 5/10) = 50; F = 100 × (1 − 2/5) = 60; M = 100 × (1 − 15/30) = 50. Logo, ISA = (0,40 × 90) + (0,25 × 50) + (0,20 × 60) + (0,15 × 50) = **68**. Os componentes são calculados sem arredondamento intermediário; o resultado é exibido com duas casas decimais.
+
+### 4.6 Aplicação à base da Sprint 1
+
+O [histórico simulado](dados/historico.csv) tem uma linha por ativo e mês. Para reproduzir a série da seção 7, o protótipo usa o mês de calendário como período, lê D de `disponibilidade_pct`, aplica os limites de A e F às contagens de `alarmes` e `falhas` e calcula o atraso da preventiva como `max(0, dias_desde_preventiva - 182)`, conforme a periodicidade semestral da seção 3.4. O histórico já traz os totais mensais, e a validação de cobertura da seção 4.3 se aplica à proposta com dados de operação.
+
+| Ativo em nov/2026 | Disponibilidade | Alarmes | Falhas | Dias desde a preventiva | D | A | F | M | ISA | Condição |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `CFTV-001` | 100,0% | 2 | 0 | 50 | 100,0 | 80 | 100 | 100 | **95,00** | Normal |
+| `SAT-002` | 93,3% | 18 | 4 | 73 | 93,3 | 0 | 20 | 100 | **56,32** | Atenção |
+| `PMV-002` | 44,7% | 23 | 7 | 616 | 44,7 | 0 | 0 | 0 | **17,88** | Crítica |
+
+Para o `SAT-002`, os 18 alarmes atingem o limite de A, as quatro falhas dão F = 20 e a preventiva ainda está em dia. O resultado é 0,40 × 93,3 + 0,25 × 0 + 0,20 × 20 + 0,15 × 100 = **56,32**.
+
+### 4.7 Interpretação e decisão
+
+| ISA sem arredondamento | Condição | Ação inicial sugerida |
+| --- | --- | --- |
+| 80 a 100 | Normal | Monitorar e manter o plano preventivo. |
+| 50 até menos de 80 | Atenção | Investigar causas e programar inspeção ou manutenção. |
+| 0 até menos de 50 | Crítica | Encaminhar para avaliação prioritária pela operação e manutenção. |
+
+Os intervalos são **provisórios**, devem ser aprovados pela equipe e calibrados com histórico e impacto operacional. A classificação usa o valor sem arredondamento, evitando que um ISA de 79,995 seja exibido como 80,00 e tratado incorretamente como normal. O painel deve mostrar a classe calculada e o valor exibido.
+
+A criticidade do local e do serviço deve ser avaliada separadamente: um ativo de maior impacto pode ter prioridade superior mesmo com ISA mais alto. Além disso, uma falha funcional atual ou alarme de segurança grave deve gerar atendimento pela regra operacional específica, independentemente da média histórica. As regras e os prazos definitivos dependem da validação com a operação; o sistema apoia a decisão humana, não a substitui.
+
+### 4.8 Organização, consultas e processamento
+
+Uma implementação inicial pode manter um dicionário de ativos por ID e listas de eventos e ordens relacionadas a esse ID; em uma base persistente, essas estruturas podem virar tabelas relacionadas. Novas leituras, alarmes e ordens são acrescentados ao histórico com data, origem e identificação, enquanto alterações no cadastro preservam quem alterou e quando.
+
+- **Busca:** localizar um ativo pelo ID; filtrar por tipo, rodovia, km, condição ou período. Uma chave por ID facilita a consulta direta; filtros em listas simples podem percorrer os registros.
+- **Ordenação:** listar primeiro a condição operacional mais urgente e, dentro do mesmo nível de criticidade, ordenar por ISA crescente. Registrar critérios e empates, por exemplo pelo ID, para manter o resultado reproduzível.
+- **Funções e condicionais:** uma função valida dados, outra calcula cada componente e uma terceira calcula e classifica o ISA. Condições verificam dados insuficientes e alarmes graves antes da classificação normal.
+- **Repetições:** percorrer os equipamentos e seus registros da janela para calcular os indicadores e gerar uma lista de resultados. Salvar data de cálculo, entradas, componentes, pesos e versão das regras permite auditoria e reprodução.
+
+Fluxo lógico, sem exigir código funcional nesta sprint:
+
+1. Selecionar o equipamento e os registros da janela de 30 dias.
+2. Validar cobertura, qualidade e disponibilidade dos dados. Se insuficientes, registrar a lacuna e não calcular o ISA.
+3. Identificar alarmes e falhas distintos; verificar horas funcionais e preventiva pendente.
+4. Calcular D, A, F e M, limitar as notas e aplicar a fórmula.
+5. Classificar o valor sem arredondamento e verificar se há regra de atendimento imediato.
+6. Guardar o resultado com suas entradas e apresentar condição, criticidade e recomendação para análise humana.
+
+### 4.9 Limitações e próximos passos
+
+- Ajustar limites, pesos e critérios por tipo de equipamento e impacto operacional, com especialistas e dados reais. Examinar se a contagem de alarmes representa ruído ou degradação efetiva.
+- Testar casos de fronteira, registros duplicados, períodos sobrepostos, dados ausentes, falha atual com média alta e histórico sem preventiva cadastrada. Verificar se a ação proposta faz sentido.
+- Comparar o indicador com inspeções e falhas posteriores, acompanhando falsos alertas e falhas não sinalizadas. Sem essa validação, o modelo é exploratório.
+- Uma evolução preditiva poderia analisar a tendência histórica do ISA ou treinar modelos com ocorrências conhecidas. Para isso, são necessários dados de qualidade e avaliação das previsões; o ISA atual é descritivo, não uma previsão validada. [FHWA-HRT-24-091](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-24-091.pdf)
 
 ## 5. Arquitetura do CMA
 
@@ -273,7 +383,94 @@ O CMA foi dividido em cinco camadas. Cada uma recebe o resultado da anterior, o 
 
 ## 6. Regras de diagnóstico e priorização (opção 3A)
 
-> **A preencher (Nicolas).** Matriz índice × criticidade com as ações monitorar, inspecionar, programar manutenção e priorizar atendimento; três exemplos (normal, atenção e crítico) com equipamentos da base.
+### 6.1 Objetivo
+
+O CMA combinará o Índice de Saúde do Ativo (ISA) com a criticidade operacional para recomendar ações de manutenção. O ISA representa a condição observada no período de avaliação da seção 4. A análise de tendência da seção 7 complementa esse resultado, mostrando se a condição está piorando.
+
+Um ISA mais alto não deve, sozinho, garantir menor prioridade. A localização, o impacto de uma falha e a existência de alternativas também precisam ser considerados.
+
+### 6.2 Faixas de condição do ISA
+
+A classificação usa o valor do ISA **sem arredondamento**, seguindo os intervalos definidos na Frente 2:
+
+| **Faixa do ISA** | **Condição** |
+| --- | --- |
+| 80 ≤ ISA ≤ 100 | Normal |
+| 50 ≤ ISA &lt; 80 | Atenção |
+| 0 ≤ ISA &lt; 50 | Crítica |
+
+Portanto, ISA igual a 80 pertence à faixa Normal e ISA igual a 50 pertence à faixa Atenção.
+
+### 6.3 Criticidade operacional
+
+A criticidade é cadastrada separadamente do ISA. Ela considera o impacto da indisponibilidade no local e no serviço, além da existência de alternativas ou redundância. O tipo do equipamento, por si só, não define sua criticidade.
+
+| **Nível** | **Critério proposto** |
+| --- | --- |
+| **Alta** | A indisponibilidade pode afetar diretamente a segurança ou um serviço operacional importante, sem alternativa imediata. |
+| **Média** | A falha reduz a capacidade de monitoramento ou operação, mas existe alguma alternativa temporária. |
+| **Baixa** | O impacto é localizado e limitado, ou há redundância que mantém o serviço disponível. |
+
+Esses níveis são uma proposta inicial da equipe e precisam ser confirmados pela operação. Um CFTV em um trecho estratégico, por exemplo, pode ter criticidade diferente de outro instalado em uma área com cobertura redundante.
+
+### 6.4 Matriz de diagnóstico e ação
+
+| **Condição do ISA** | **Criticidade baixa** | **Criticidade média** | **Criticidade alta** |
+| --- | --- | --- | --- |
+| **Normal** — 80 ≤ ISA ≤ 100 | Monitorar | Monitorar | Monitorar e acompanhar antes dos demais ativos normais |
+| **Atenção** — 50 ≤ ISA &lt; 80 | Inspecionar | Programar manutenção | Programar manutenção com maior urgência |
+| **Crítica** — 0 ≤ ISA &lt; 50 | Priorizar atendimento | Priorizar atendimento | Priorizar antes dos demais ativos críticos |
+
+Na mesma condição e ação, a fila deve ordenar primeiro os ativos de maior criticidade. Em seguida, deve considerar o menor ISA. Uma tendência de degradação ou uma ocorrência grave também pode aumentar a urgência, mesmo que o ISA ainda seja relativamente alto.
+
+### 6.5 Ações recomendadas
+
+| **Ação** | **Aplicação proposta** |
+| --- | --- |
+| **Monitorar** | Acompanhar alarmes e atualizar o ISA semanalmente na proposta operacional. A simulação usa os pontos mensais do histórico. |
+| **Inspecionar** | Solicitar verificação técnica para investigar a causa da queda do ISA ou confirmar a condição dos registros. |
+| **Programar manutenção** | Planejar a intervenção considerando a criticidade, o histórico do equipamento e a tendência do ISA. |
+| **Priorizar atendimento** | Encaminhar o equipamento para avaliação prioritária da operação e da manutenção. |
+
+Esta proposta não define prazos fixos de atendimento. Eles dependem das regras operacionais que vierem a ser validadas com a Motiva.
+
+### 6.6 Regras complementares
+
+O sistema aplicará as regras nesta ordem:
+
+1. **Verificar a qualidade dos dados.** Se o ISA não puder ser calculado por falta de cobertura ou confiabilidade, o CMA exibirá “dados insuficientes”. A ausência de registro não será interpretada como funcionamento normal.
+2. **Verificar ocorrências graves.** Uma falha funcional confirmada em aberto ou um alarme grave relacionado à segurança poderá gerar atendimento prioritário, mesmo com ISA alto ou dados insuficientes.
+3. **Classificar o ISA** sem arredondamento, usando as faixas definidas na Frente 2.
+4. **Combinar a condição com a criticidade** usando a matriz.
+5. **Consultar a tendência do ISA.** Se a regressão indicar que o equipamento se aproxima da faixa Crítica, a equipe poderá antecipar a inspeção ou a manutenção. A tendência complementa a decisão, mas não substitui a avaliação operacional nem o tratamento de ocorrências graves.
+
+Os alarmes devem ser avaliados por sua relevância e relação com a condição do ativo. A quantidade de alarmes, isoladamente, não define a prioridade.
+
+### 6.7 Exemplos simulados
+
+Os valores de ISA abaixo são os apresentados na modelagem da Frente 2. As criticidades são hipóteses para demonstrar a matriz; devem ser confirmadas conforme o local e as alternativas existentes.
+
+| **Equipamento** | **ISA** | **Criticidade assumida** | **Condição** | **Ação recomendada** |
+| --- | --- | --- | --- | --- |
+| **CFTV-01** | 96,83 | Alta | Normal | **Monitorar.** O ISA está na faixa Normal. Por ter alta criticidade, o equipamento fica à frente de outros ativos normais na fila de acompanhamento. |
+| **PMV-02** | 68,00 | Alta | Atenção | **Programar manutenção com maior urgência.** A matriz indica o planejamento da intervenção pela combinação de Atenção e criticidade alta. |
+| **SCA-03** | 22,50 | Baixa | Crítica | **Priorizar atendimento.** O ISA está na faixa Crítica. O caso deve ser encaminhado para avaliação prioritária, embora fique atrás de ativos críticos com maior impacto operacional. |
+
+### 6.8 Aplicação à base da Sprint 1
+
+Os exemplos abaixo usam o ISA de novembro de 2026 e a criticidade do [cadastro simulado](dados/ativos.csv).
+
+| Ativo | ISA | Criticidade | Condição | Ação recomendada |
+| --- | --- | --- | --- | --- |
+| `CFTV-001` | 95,00 | Alta | Normal | **Monitorar** e acompanhar antes dos ativos normais de menor criticidade. |
+| `CFTV-002` | 55,96 | Alta | Atenção | **Programar manutenção com maior urgência.** A regressão estima cerca de 10,1 meses até o limite de 50 (seção 7.6). |
+| `PMV-002` | 17,88 | Alta | Crítica | **Priorizar atendimento.** O ativo está fora de operação e tem uma falha em aberto. |
+
+### 6.9 Registro e revisão das decisões
+
+Para tornar cada recomendação rastreável, o CMA deve registrar o ISA sem arredondamento, a faixa atribuída, a criticidade cadastrada, os alarmes considerados, a tendência disponível, a ação recomendada e a data da análise. Esses dados permitem explicar e revisar as decisões quando houver novas leituras ou ocorrências.
+
+Os limites do ISA seguem a proposta da Frente 2. A matriz e os níveis de criticidade são propostas da equipe, não regras oficiais da Motiva. Eles deverão ser revisados com dados reais e com a operação antes de serem adotados como critérios definitivos.
 
 ## 7. Tendência e previsão (opção 3B)
 
@@ -519,6 +716,19 @@ docs/
 ## Referências
 
 > **A preencher (todos).** Cada fonte citada precisa ter sido aberta e conferida por quem a usou.
+
+### Seções 1, 2 e 4
+
+- [Frente 1 · Opção A — análise de equipamentos rodoviários (Notion)](https://app.notion.com/p/424fe3a02e69802e8892fce6401d7c5e).
+- [Frente 2 · Opção C — modelagem do índice de saúde (Notion)](https://app.notion.com/p/424fe3a02e6980939768ed6d26fee997).
+- FHWA. [Inventorying, Documenting, and Configuring Traffic Management System Assets and Resources](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-25-031.pdf). Relatório FHWA-HRT-25-031.
+- FHWA. [Guidelines for Transportation Management Systems Maintenance Concept and Plans](https://ops.fhwa.dot.gov/docs/TMSMaintCptandPlans/toc.htm).
+- Motiva. [Rodovias](https://rodovias.motiva.com.br/) e [Sobre a Motiva](https://www.motiva.com.br/motiva/sobre-a-motiva/).
+- As duas pesquisas também citam os relatórios FHWA-HOP-20-025 e FHWA-HRT-24-091, listados abaixo.
+
+### Seção 6 (Nicolas)
+
+- [Frente 3 · Opção A — regras de diagnóstico e priorização (Notion)](https://app.notion.com/p/424fe3a02e6980689b7de6f564052fac).
 
 ### Seções 7 a 9 (Julio)
 
