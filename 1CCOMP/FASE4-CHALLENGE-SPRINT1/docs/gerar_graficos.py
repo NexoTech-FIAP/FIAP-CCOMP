@@ -16,6 +16,7 @@ from matplotlib.patches import FancyBboxPatch, Rectangle
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "analise"))
 sys.path.insert(0, os.path.join(AQUI, "..", "dados"))
+import fila                    # noqa: E402
 import tendencia as t          # noqa: E402
 from gerar_base import RODOVIAS  # noqa: E402
 
@@ -87,17 +88,7 @@ def figura_tendencia():
 
 
 # ------------------------------------------------------------- painel da seção 8
-FILA = [  # ativo, ação de exemplo (a ação definitiva vem da seção 6)
-    ("PMV-002", "priorizar atendimento"),
-    ("CFTV-002", "programar manutenção"),
-    ("CBX-001", "programar manutenção"),
-    ("CFTV-004", "inspecionar"),
-    ("SCA-002", "programar manutenção"),
-    ("SAT-002", "programar manutenção"),
-    ("CBX-002", "inspecionar"),
-    ("PMV-003", "inspecionar"),
-    ("CFTV-005", "inspecionar"),
-]
+FILA = [f for f in fila.montar(list(RES.values())) if f["acao"] != "Monitorar"]
 
 
 def figura_painel():
@@ -269,15 +260,15 @@ def figura_painel():
     # ④ fila
     cartao(0.462, 0.015, 0.526, 0.415,
            "④ Fila de manutenção  ·  condição × criticidade (seção 6) + alerta de tendência")
-    cab = ["#", "Ativo", "Condição", "Crit.", "Tendência", "Meses até 50", "Ação (exemplo)"]
+    cab = ["#", "Ativo", "Condição", "Crit.", "Tendência", "Meses até 50", "Ação"]
     xc = [0.472, 0.487, 0.54, 0.605, 0.645, 0.74, 0.815]
     y = 0.385
     for ccab, x in zip(cab, xc):
         fig.text(x, y, ccab, fontsize=8.3, weight="bold", color=INK2)
     fig.lines.append(Line2D([0.47, 0.98], [y - 0.008, y - 0.008],
                             transform=fig.transFigure, color=GRID, lw=1))
-    for i, (aid, acao) in enumerate(FILA):
-        r = RES[aid]
+    for i, r in enumerate(FILA):
+        aid, acao = r["ativo"]["ativo_id"], r["acao"]
         y = 0.355 - i * 0.034
         if i % 2 == 0:
             fig.patches.append(Rectangle((0.468, y - 0.012), 0.514, 0.029,
@@ -301,8 +292,8 @@ def figura_painel():
                      color=corc[r["condicao"]] if j == 2 else INK,
                      weight="bold" if j == 1 else "normal")
     fig.text(0.472, 0.028,
-             "Ações e ordem são um exemplo; as definitivas vêm das regras da seção 6.\n"
-             "Dentro do mesmo nível, desempata quem chega antes a 50.",
+             "Ordem da seção 6.4: ocorrência grave, ação, criticidade, quem chega antes a 50 e menor ISA.\n"
+             "A tendência só aumenta a urgência (SAT-002 passa de inspecionar a programar manutenção).",
              fontsize=7.8, color=INK2, va="bottom")
 
     fig.savefig(os.path.join(AQUI, "painel-cma.png"), facecolor="#f6f7f9")
