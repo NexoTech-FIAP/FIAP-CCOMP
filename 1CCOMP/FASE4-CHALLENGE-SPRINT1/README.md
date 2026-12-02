@@ -14,11 +14,11 @@ Opções de aprofundamento escolhidas: **1A** (análise de equipamentos), **2C**
 
 ## 1. Problema e contexto
 
-A Motiva é uma empresa brasileira de infraestrutura de mobilidade, com atuação nos segmentos rodoviário, ferroviário e metroviário. No setor rodoviário, diferentes equipamentos tecnológicos apoiam o monitoramento das vias e as atividades operacionais, contribuindo para a segurança e a continuidade dos serviços. Entre eles estão as câmeras de monitoramento (CFTV), os painéis de mensagens variáveis (PMV), os sistemas de análise de tráfego (SAT), as estações meteorológicas (SCA) e os telefones de emergência (Callbox).
+A Motiva é uma empresa brasileira de infraestrutura de mobilidade, com atuação nos segmentos rodoviário, ferroviário e metroviário. No setor rodoviário, diferentes equipamentos tecnológicos apoiam o monitoramento das vias e as atividades operacionais, contribuindo para a segurança e a continuidade dos serviços. Entre eles estão as câmeras de monitoramento (CFTV, circuito fechado de televisão), os painéis de mensagens variáveis (PMV), os sistemas de análise de tráfego (SAT), as estações meteorológicas (SCA) e os telefones de emergência (Callbox). As siglas são as usadas no enunciado do Challenge [8]; o contexto da empresa vem da página institucional da Motiva [7].
 
 O desafio está em reunir e interpretar as informações geradas por esses equipamentos, que podem estar distribuídas em diferentes sistemas e registros. Sem uma visão integrada, torna-se mais difícil identificar anomalias, distinguir alarmes por relevância e reconhecer sinais de degradação antes que comprometam o funcionamento dos ativos.
 
-Nesse contexto, o Challenge propõe o desenvolvimento de um **Centro Inteligente de Monitoramento de Ativos (CMA)**, orientado à integração de dados e ao apoio às decisões de manutenção.
+Nesse contexto, o Challenge propõe o desenvolvimento de um **Centro Inteligente de Monitoramento de Ativos Rodoviários (CMA)**, orientado à integração de dados e ao apoio às decisões de manutenção.
 
 **Problema central:** Como transformar dados de condição de ativos rodoviários em decisões de manutenção preditiva, rastreáveis e orientadas por risco, por meio de um Centro Inteligente de Monitoramento de Ativos?
 
@@ -28,7 +28,7 @@ Nesse contexto, o Challenge propõe o desenvolvimento de um **Centro Inteligente
 
 Os equipamentos tecnológicos utilizados nas operações rodoviárias desempenham funções distintas, mas complementares. Seu funcionamento contribui para o acompanhamento das condições da rodovia, a comunicação com os usuários, a identificação de ocorrências e o suporte às decisões operacionais.
 
-Para esta análise, foram considerados cinco tipos de equipamentos:
+Para esta análise, foram considerados os cinco tipos de equipamentos citados no enunciado [8]. O relatório da FHWA sobre medidas de desempenho de ativos de sistemas inteligentes de transporte trata de dispositivos equivalentes: câmeras, painéis de mensagens, detectores de tráfego, estações meteorológicas e telefones de emergência [4].
 
 **a) Câmeras de monitoramento (CFTV)**
 
@@ -70,7 +70,7 @@ Por isso, o monitoramento deve considerar a qualidade, a atualização e a coer�
 
 ### 2.4 Diferenças entre manutenção corretiva, preventiva e preditiva
 
-As estratégias de manutenção diferem principalmente quanto ao momento da intervenção e aos critérios utilizados para identificar a necessidade de reparo ou substituição dos componentes.
+As estratégias de manutenção diferem principalmente quanto ao momento da intervenção e aos critérios utilizados para identificar a necessidade de reparo ou substituição dos componentes. O guia de manutenção da FHWA agrupa as atividades em preventiva (iniciada por um cronograma), responsiva (iniciada pelo relato de uma falha, aqui chamada de corretiva) e emergencial [6]. A manutenção preditiva não faz parte dessa classificação; a descrição dela segue a ideia de análise preditiva do relatório [1], em que um modelo usa o histórico para estimar o estado futuro do equipamento.
 
 | Tipo de manutenção | Característica | Benefícios | Limitações |
 |---|---|---|---|
@@ -95,7 +95,7 @@ Quando essas informações são organizadas e analisadas ao longo do tempo, pode
 
 A análise dos equipamentos demonstra que cada ativo possui uma função específica na operação rodoviária e, consequentemente, diferentes possibilidades de falha e impactos operacionais. Por isso, o acompanhamento de suas condições exige indicadores compatíveis com suas características e funções.
 
-Nesse cenário, o **Centro Inteligente de Monitoramento de Ativos (CMA)** busca integrar informações, identificar anomalias, acompanhar indicadores de saúde e apoiar a priorização das intervenções de manutenção considerando riscos e impactos operacionais.
+Nesse cenário, o **CMA** busca integrar informações, identificar anomalias, acompanhar indicadores de saúde e apoiar a priorização das intervenções de manutenção considerando riscos e impactos operacionais.
 
 O levantamento apresentado nesta etapa fornece uma base técnica para a definição dos indicadores de condição dos equipamentos e para o desenvolvimento das próximas etapas da solução.
 
@@ -123,13 +123,13 @@ A base tem três arquivos, ligados pelo identificador do ativo (`ativo_id`):
 | [`ocorrencias.csv`](dados/ocorrencias.csv) | cada falha, reparo, manutenção preventiva e inspeção | 373 |
 | [`historico.csv`](dados/historico.csv) | resumo de cada equipamento em cada mês | 216 |
 
-O histórico mensal não é sorteado à parte: ele é **calculado a partir das ocorrências**. O script confere, ao final, que o total de falhas do histórico é igual ao número de falhas registradas (136).
+No histórico mensal, as falhas, as horas indisponíveis, a disponibilidade, o tempo de reparo e os dias desde a preventiva são **calculados a partir das ocorrências**. O script confere, ao final, que o total de falhas do histórico é igual ao número de falhas registradas (136). A exceção são os alarmes: eles são sorteados mês a mês e existem só como contagem, sem um registro para cada alarme (seção 3.6).
 
 **Cadastro (`ativos.csv`)**
 
 | Coluna | Significado |
 |---|---|
-| `ativo_id` | identificador único, com o tipo no prefixo (ex.: `PMV-002`) |
+| `ativo_id` | identificador único, com o tipo no prefixo (ex.: `PMV-002`; o prefixo do Callbox é `CBX`) |
 | `tipo` | CFTV, PMV, SAT, SCA ou Callbox |
 | `rodovia`, `km`, `sentido`, `local` | onde o equipamento está e o que há naquele ponto |
 | `latitude`, `longitude` | posição aproximada, para o mapa do painel |
@@ -251,7 +251,7 @@ Quatro meses do `CFTV-002` no histórico:
 
 ### 4.1 Objetivo e contexto
 
-O Centro Inteligente de Monitoramento de Ativos Rodoviários (CMA) precisa transformar registros de equipamentos em informações comparáveis e úteis para a manutenção. Esta proposta define um **Índice de Saúde do Ativo (ISA)** entre 0 e 100: quanto maior o valor, melhores as condições observadas no período. O modelo é uma proposta inicial para discussão da equipe, não um padrão da Motiva nem uma fórmula validada em operação.
+O CMA precisa transformar registros de equipamentos em informações comparáveis e úteis para a manutenção. Esta proposta define um **Índice de Saúde do Ativo (ISA)** entre 0 e 100: quanto maior o valor, melhores as condições observadas no período. O modelo é uma proposta inicial para discussão da equipe, não um padrão da Motiva nem uma fórmula validada em operação.
 
 A FHWA apresenta disponibilidade, condição, histórico de manutenção e falhas como informações úteis para acompanhar ativos de sistemas inteligentes de transporte. A mesma fonte ressalta que a condição pode ser avaliada de diferentes maneiras; portanto, não existe uma única métrica universal para todos os dispositivos. [FHWA-HOP-20-025](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf)
 
@@ -294,9 +294,9 @@ Os pesos somam 1 e, com as notas limitadas entre 0 e 100, o resultado também fi
 
 Alarmes, falhas e indisponibilidade podem representar o mesmo evento. Assim, o modelo pode penalizá-lo mais de uma vez; é necessário revisar a correlação e os pesos com dados reais. O ISA **não é probabilidade de falha**, não estima vida útil restante e não prevê sozinho quando ocorrerá uma falha.
 
-### 4.5 Exemplos didáticos do Notion
+### 4.5 Exemplos didáticos
 
-Os dados, locais e equipamentos a seguir são fictícios e servem apenas para demonstrar o cálculo. Todos têm registros completos para as 720 horas e uma avaliação de preventiva disponível.
+Os dados, locais e equipamentos a seguir são fictícios, vêm da pesquisa da Frente 2 e servem apenas para demonstrar o cálculo. Eles não fazem parte da base da seção 3 (o `PMV-02` daqui não é o `PMV-002` da base). Todos têm registros completos para as 720 horas e uma avaliação de preventiva disponível.
 
 | Ativo | Tipo e localização fictícia | Horas funcionais | Alarmes relevantes | Falhas confirmadas | Atraso da preventiva |
 | --- | --- | --- | --- | --- | --- |
@@ -334,25 +334,26 @@ Para o `SAT-002`, os 18 alarmes atingem o limite de A, as quatro falhas dão F =
 
 Os intervalos são **provisórios**, devem ser aprovados pela equipe e calibrados com histórico e impacto operacional. A classificação usa o valor sem arredondamento, evitando que um ISA de 79,995 seja exibido como 80,00 e tratado incorretamente como normal. O painel deve mostrar a classe calculada e o valor exibido.
 
-A criticidade do local e do serviço deve ser avaliada separadamente: um ativo de maior impacto pode ter prioridade superior mesmo com ISA mais alto. Além disso, uma falha funcional atual ou alarme de segurança grave deve gerar atendimento pela regra operacional específica, independentemente da média histórica. As regras e os prazos definitivos dependem da validação com a operação; o sistema apoia a decisão humana, não a substitui.
+A criticidade do local e do serviço deve ser avaliada separadamente: um ativo de maior impacto pode ter prioridade superior mesmo com ISA mais alto. Além disso, uma falha funcional em aberto ou um alarme grave de segurança gera atendimento prioritário, independentemente do ISA e mesmo quando os dados são insuficientes para calculá-lo (regra 1 da seção 6.6). As regras e os prazos definitivos dependem da validação com a operação; o sistema apoia a decisão humana, não a substitui.
 
 ### 4.8 Organização, consultas e processamento
 
 Uma implementação inicial pode manter um dicionário de ativos por ID e listas de eventos e ordens relacionadas a esse ID; em uma base persistente, essas estruturas podem virar tabelas relacionadas. Novas leituras, alarmes e ordens são acrescentados ao histórico com data, origem e identificação, enquanto alterações no cadastro preservam quem alterou e quando.
 
 - **Busca:** localizar um ativo pelo ID; filtrar por tipo, rodovia, km, condição ou período. Uma chave por ID facilita a consulta direta; filtros em listas simples podem percorrer os registros.
-- **Ordenação:** listar primeiro a condição operacional mais urgente e, dentro do mesmo nível de criticidade, ordenar por ISA crescente. Registrar critérios e empates, por exemplo pelo ID, para manter o resultado reproduzível.
-- **Funções e condicionais:** uma função valida dados, outra calcula cada componente e uma terceira calcula e classifica o ISA. Condições verificam dados insuficientes e alarmes graves antes da classificação normal.
+- **Ordenação:** a fila de manutenção segue a ordem única definida na seção 6.4 (ocorrência grave, ação, criticidade, tendência, ISA crescente e, no empate, o ID), o que mantém o resultado reproduzível. As demais listagens podem ser ordenadas por qualquer indicador.
+- **Funções e condicionais:** uma função valida dados, outra calcula cada componente e uma terceira calcula e classifica o ISA. Condições verificam ocorrências graves e dados insuficientes antes da classificação normal.
 - **Repetições:** percorrer os equipamentos e seus registros da janela para calcular os indicadores e gerar uma lista de resultados. Salvar data de cálculo, entradas, componentes, pesos e versão das regras permite auditoria e reprodução.
 
 Fluxo lógico, sem exigir código funcional nesta sprint:
 
 1. Selecionar o equipamento e os registros da janela de 30 dias.
-2. Validar cobertura, qualidade e disponibilidade dos dados. Se insuficientes, registrar a lacuna e não calcular o ISA.
-3. Identificar alarmes e falhas distintos; verificar horas funcionais e preventiva pendente.
-4. Calcular D, A, F e M, limitar as notas e aplicar a fórmula.
-5. Classificar o valor sem arredondamento e verificar se há regra de atendimento imediato.
-6. Guardar o resultado com suas entradas e apresentar condição, criticidade e recomendação para análise humana.
+2. Verificar se há ocorrência grave (falha funcional em aberto ou alarme grave de segurança). Se houver, encaminhar para atendimento prioritário; os passos seguintes continuam, para registro.
+3. Validar cobertura, qualidade e disponibilidade dos dados. Se insuficientes, registrar a lacuna e não calcular o ISA.
+4. Identificar alarmes e falhas distintos; verificar horas funcionais e preventiva pendente.
+5. Calcular D, A, F e M, limitar as notas e aplicar a fórmula.
+6. Classificar o valor sem arredondamento.
+7. Guardar o resultado com suas entradas e apresentar condição, criticidade e recomendação para análise humana.
 
 ### 4.9 Limitações e próximos passos
 
@@ -421,7 +422,42 @@ Esses níveis são uma proposta inicial da equipe e precisam ser confirmados pel
 | **Atenção** — 50 ≤ ISA &lt; 80 | Inspecionar | Programar manutenção | Programar manutenção com maior urgência |
 | **Crítica** — 0 ≤ ISA &lt; 50 | Priorizar atendimento | Priorizar atendimento | Priorizar antes dos demais ativos críticos |
 
-Na mesma condição e ação, a fila deve ordenar primeiro os ativos de maior criticidade. Em seguida, deve considerar o menor ISA. Uma tendência de degradação ou uma ocorrência grave também pode aumentar a urgência, mesmo que o ISA ainda seja relativamente alto.
+**Níveis de ação.** Da mais urgente para a menos urgente: (1) Priorizar atendimento, (2) Programar manutenção com maior urgência, (3) Programar manutenção, (4) Inspecionar e (5) Monitorar. As expressões "antes dos demais" da matriz não criam níveis novos: elas são o efeito do critério de criticidade na ordem abaixo.
+
+**Como a tendência entra.** O alerta da seção 7.4 só pode aumentar a urgência, nunca diminuir:
+
+- "programar manutenção antes do limite" leva a ação, no mínimo, ao nível 3;
+- "variação alta" leva a ação, no mínimo, ao nível 4;
+- "risco iminente" sobe a ação um nível (de Inspecionar para Programar manutenção, por exemplo), até o limite do nível 1.
+
+**Ordem da fila.** Os critérios são aplicados nesta sequência, e cada um só é usado para desempatar o anterior:
+
+| Ordem | Critério | Quem vai primeiro |
+| --- | --- | --- |
+| 1 | Ocorrência grave | ativo com falha funcional em aberto ou alarme grave de segurança |
+| 2 | Ação | o nível mais urgente, já com o efeito da tendência |
+| 3 | Criticidade | alta, depois média, depois baixa |
+| 4 | Tendência | quem tem o menor tempo estimado até o limiar de 50; ativos sem estimativa ficam depois |
+| 5 | ISA | o menor valor, sem arredondamento |
+| 6 | Identificador | ordem alfabética, só para o resultado ser reproduzível |
+
+A criticidade vem antes da tendência porque o impacto de perder o equipamento pesa mais que a diferença de alguns meses na estimativa. É uma escolha da equipe, a confirmar com a operação.
+
+A regra está em [`analise/fila.py`](analise/fila.py). Aplicada à base em novembro de 2026, ela produz a fila mostrada no painel da seção 8.2:
+
+| # | Ativo | Condição | Criticidade | Meses até 50 | Ação |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `PMV-002` | Crítica | alta | já abaixo | Priorizar atendimento (falha em aberto) |
+| 2 | `CBX-001` | Atenção | alta | 7,6 | Programar manutenção com maior urgência |
+| 3 | `CFTV-002` | Atenção | alta | 10,1 | Programar manutenção com maior urgência |
+| 4 | `SCA-002` | Atenção | média | 8,4 | Programar manutenção |
+| 5 | `CFTV-004` | Atenção | média | — | Programar manutenção |
+| 6 | `PMV-003` | Atenção | média | — | Programar manutenção |
+| 7 | `CFTV-005` | Atenção | média | — | Programar manutenção |
+| 8 | `SAT-002` | Atenção | baixa | 5,1 | Programar manutenção |
+| 9 | `CBX-002` | Atenção | baixa | — | Inspecionar |
+
+O `SAT-002` mostra os dois efeitos: pela matriz (Atenção com criticidade baixa) a ação seria Inspecionar, e o alerta de tendência a eleva para Programar manutenção; mesmo sendo o que chega antes a 50, ele fica depois dos ativos de criticidade média com a mesma ação. Os nove ativos restantes ficam em Monitorar.
 
 ### 6.5 Ações recomendadas
 
@@ -438,17 +474,17 @@ Esta proposta não define prazos fixos de atendimento. Eles dependem das regras 
 
 O sistema aplicará as regras nesta ordem:
 
-1. **Verificar a qualidade dos dados.** Se o ISA não puder ser calculado por falta de cobertura ou confiabilidade, o CMA exibirá “dados insuficientes”. A ausência de registro não será interpretada como funcionamento normal.
-2. **Verificar ocorrências graves.** Uma falha funcional confirmada em aberto ou um alarme grave relacionado à segurança poderá gerar atendimento prioritário, mesmo com ISA alto ou dados insuficientes.
+1. **Verificar ocorrências graves.** Uma falha funcional confirmada em aberto ou um alarme grave relacionado à segurança gera atendimento prioritário, mesmo com ISA alto ou dados insuficientes. Por isso essa verificação vem antes de qualquer cálculo.
+2. **Verificar a qualidade dos dados.** Se o ISA não puder ser calculado por falta de cobertura ou confiabilidade, o CMA exibirá “dados insuficientes”. A ausência de registro não será interpretada como funcionamento normal.
 3. **Classificar o ISA** sem arredondamento, usando as faixas definidas na Frente 2.
 4. **Combinar a condição com a criticidade** usando a matriz.
-5. **Consultar a tendência do ISA.** Se a regressão indicar que o equipamento se aproxima da faixa Crítica, a equipe poderá antecipar a inspeção ou a manutenção. A tendência complementa a decisão, mas não substitui a avaliação operacional nem o tratamento de ocorrências graves.
+5. **Consultar a tendência do ISA.** Se a regressão indicar que o equipamento se aproxima da faixa Crítica, a ação é elevada conforme a seção 6.4. A tendência complementa a decisão, mas não substitui a avaliação operacional nem o tratamento de ocorrências graves.
 
 Os alarmes devem ser avaliados por sua relevância e relação com a condição do ativo. A quantidade de alarmes, isoladamente, não define a prioridade.
 
-### 6.7 Exemplos simulados
+### 6.7 Exemplos didáticos
 
-Os valores de ISA abaixo são os apresentados na modelagem da Frente 2. As criticidades são hipóteses para demonstrar a matriz; devem ser confirmadas conforme o local e as alternativas existentes.
+Os valores de ISA abaixo são os dos exemplos didáticos da seção 4.5 (`CFTV-01`, `PMV-02` e `SCA-03`), que não são ativos da base: o `PMV-02`, por exemplo, não é o `PMV-002` da seção 6.8. As criticidades são hipóteses para demonstrar a matriz; devem ser confirmadas conforme o local e as alternativas existentes.
 
 | **Equipamento** | **ISA** | **Criticidade assumida** | **Condição** | **Ação recomendada** |
 | --- | --- | --- | --- | --- |
@@ -476,7 +512,7 @@ Os limites do ISA seguem a proposta da Frente 2. A matriz e os níveis de critic
 
 ### 7.1 Objetivo
 
-O índice de saúde da seção 4 mostra como cada equipamento está em um mês. Ele não mostra para onde o equipamento está indo. A seção 3.4 já mostrou por que isso importa: no começo do ano os ativos em degradação são quase iguais aos normais, e só a evolução ao longo dos meses revela o problema. Esta seção mede essa evolução com **regressão linear simples** e estima em quantos meses o índice deve cruzar o limite crítico.
+O índice de saúde da seção 4 mostra como cada equipamento está em um mês. Ele não mostra para onde o equipamento está indo. A seção 3.4 já mostrou por que isso importa: no começo do ano os ativos em degradação são quase iguais aos normais, e só a evolução ao longo dos meses revela o problema. Esta seção mede essa evolução com **regressão linear simples** e estima o tempo até o índice chegar ao limiar de 50.
 
 A FHWA separa a análise descritiva, que descreve condições atuais e tendências, da análise preditiva, que usa modelos matemáticos para fazer afirmações sobre o estado futuro de um sistema. Um dos exemplos de pergunta preditiva dados no relatório é quais dispositivos podem falhar nos próximos três meses [[1]](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-24-091.pdf). O índice da seção 4 é descritivo. A tendência é o primeiro passo do CMA em direção ao preditivo.
 
@@ -490,12 +526,14 @@ $$
 
 | Componente | Coluna do histórico | Regra |
 |---|---|---|
-| D, disponibilidade | `disponibilidade_pct` | usada diretamente (o mês faz o papel da janela de 30 dias) |
+| D, disponibilidade | `disponibilidade_pct` | usada diretamente |
 | A, alarmes | `alarmes` | 100 × (1 − mín(alarmes ÷ 10; 1)) |
 | F, falhas | `falhas` | 100 × (1 − mín(falhas ÷ 5; 1)) |
 | M, preventiva | `dias_desde_preventiva` | atraso = dias desde a preventiva − 182, nunca negativo (preventiva semestral, seção 3.4); 100 × (1 − mín(atraso ÷ 30; 1)) |
 
 Exemplo para o `SAT-002` em novembro de 2026: disponibilidade de 93,3%, 18 alarmes, 4 falhas e 73 dias desde a preventiva (sem atraso). Assim, D = 93,3, A = 0, F = 20 e M = 100, e o ISA = 0,40 × 93,3 + 0,25 × 0 + 0,20 × 20 + 0,15 × 100 = **56,32**.
+
+O mês de calendário é uma aproximação da janela móvel de 30 dias da seção 4.2, e não um equivalente: os meses têm de 28 a 31 dias, a janela não desliza e os alarmes entram como contagem bruta, sem a deduplicação nem o filtro de relevância previstos na seção 4.3. A seção 4.6 descreve essa adaptação.
 
 > As regras de A, F e M devem ser as mesmas da seção 4. Se os limites do índice mudarem, basta alterar as constantes no início de [`analise/tendencia.py`](analise/tendencia.py), e a tendência é recalculada.
 
@@ -516,11 +554,11 @@ $$
 | $R^2$ | quanto da variação do ISA a reta explica (0 a 1) | $1 - \sum (y_i - \hat{y}_i)^2 \div \sum (y_i - \bar{y})^2$ |
 | $s_e$ | desvio dos resíduos: quanto os pontos costumam se afastar da reta | $\sqrt{\sum (y_i - \hat{y}_i)^2 \div (n - 2)}$ |
 
-A reta cruza um limite $L$ no mês $t_L = (L - a) \div b$. Subtraindo o mês atual (11), temos quantos meses faltam. O limite usado é **50**, a entrada na condição crítica da seção 4.
+A reta cruza um limite $L$ no mês $t_L = (L - a) \div b$. Subtraindo o mês atual (11), temos quantos meses faltam. O limiar usado é **50**. Um ISA igual a 50 ainda está em Atenção (seção 6.2); a condição Crítica começa abaixo desse valor. Por isso o resultado é chamado de tempo estimado até o limiar de 50.
 
 ### 7.4 Regras de interpretação
 
-O histórico mensal tem bastante ruído. Uma única falha a mais em um mês tira 4 pontos do índice (0,20 × 20), e os alarmes variam bastante de um mês para outro. Por isso as regras foram calibradas para não confundir esse ruído com degradação. Elas são aplicadas nesta ordem:
+O histórico mensal tem bastante ruído. Uma falha a mais em um mês tira 4 pontos do índice (0,20 × 20) enquanto o mês tiver até cinco falhas; a partir daí o componente F já está em zero. Os alarmes também variam bastante de um mês para outro. Por isso as regras foram calibradas para não confundir esse ruído com degradação. Elas são aplicadas nesta ordem:
 
 | Ordem | Condição | Resultado |
 |---|---|---|
@@ -529,11 +567,11 @@ O histórico mensal tem bastante ruído. Uma única falha a mais em um mês tira
 | 3 | $s_e$ maior que 7 pontos | **variação alta**: os meses oscilam demais para uma reta; inspecionar |
 | 4 | $b$ maior que −1 ponto/mês | **estável** |
 | 5 | $R^2$ menor que 0,30 | queda sem padrão claro: acompanhar |
-| 6 | reta cruza 50 em até 3 meses | **risco iminente**: sobe um nível de prioridade |
+| 6 | reta cruza 50 em até 3 meses | **risco iminente**: sobe um nível de ação (seção 6.4) |
 | 7 | reta cruza 50 em até 12 meses | **programar manutenção antes do limite** |
 | 8 | cruza 50 depois de 12 meses | acompanhar |
 
-Quando há projeção, a confiança é alta com $R^2$ a partir de 0,50 e média entre 0,30 e 0,50. Uma queda de −3 pontos/mês ou mais é chamada de degradação acelerada.
+Quando há projeção, a confiança é alta com $R^2$ a partir de 0,50 e média entre 0,30 e 0,50. Essas classes são um critério interno da proposta para dizer o quanto a reta acompanha os pontos; não são probabilidade de falha nem intervalo de previsão. Uma queda de −3 pontos/mês ou mais é chamada de degradação acelerada.
 
 **Como os limites foram escolhidos:**
 
@@ -559,7 +597,7 @@ O `SAT-002` (SP-330 km 55, cenário de degradação) é o equipamento com a qued
 5. $R^2 = 0{,}79$ e $s_e = 4{,}58$: queda consistente, confiança alta
 6. $t_{50} = (50 - 88{,}06) \div (-2{,}37) = 16{,}09$, ou seja, **5,1 meses depois de novembro**, por volta de abril de 2027
 
-O `SAT-002` está em Atenção e, sem intervenção, deve chegar à condição crítica em cerca de cinco meses. O alerta é **programar manutenção antes do limite**. Os componentes de novembro mostram a causa: disponibilidade ainda alta (93,3), mas alarmes no máximo (A = 0) e quatro falhas no mês (F = 20).
+O `SAT-002` está em Atenção e, sem intervenção, deve chegar ao limiar de 50 em cerca de cinco meses. O alerta é **programar manutenção antes do limite**. Os componentes de novembro mostram a causa: disponibilidade ainda alta (93,3), mas alarmes no máximo (A = 0) e quatro falhas no mês (F = 20).
 
 ### 7.6 Resultado para os 18 equipamentos
 
@@ -588,7 +626,7 @@ Gerado por `python3 analise/tendencia.py`, que também grava [`analise/tendencia
 
 ![Tendência do ISA](docs/tendencia-isa.png)
 
-**Comparação com o gabarito.** Nenhum dos dez equipamentos normais recebe alerta de tendência. Quatro dos cinco em degradação (`SAT-002`, `CBX-001`, `SCA-002` e `CFTV-002`) são apontados enquanto ainda estão acima de 50, entre 5 e 10 meses antes de cruzarem o limite. Os três críticos aparecem como "já crítico" ou "variação alta".
+**Comparação com o gabarito.** Nenhum dos dez equipamentos normais recebe alerta de tendência. Quatro dos cinco em degradação (`SAT-002`, `CBX-001`, `SCA-002` e `CFTV-002`) são apontados enquanto ainda estão acima de 50, entre 5 e 10 meses antes de cruzarem o limite. Dos três ativos do cenário crítico, só o `PMV-002` está na condição Crítica ("já crítico"); o `CFTV-004` e o `CBX-002` estão em Atenção e recebem "variação alta". Cenário simulado e condição do ISA são coisas diferentes (seção 3.2).
 
 **O caso da seção 3.4.** O `CFTV-005` (174 alarmes no ano e nenhuma falha) fica em Atenção pelo índice, porque os alarmes zeram a nota A. Mas a reta é praticamente plana: não há degradação. Já o `CFTV-002`, com menos alarmes, perde 1,55 ponto por mês e deve cruzar 50 em cerca de 10 meses. A tendência coloca os dois na ordem certa, que um indicador baseado só em alarmes inverteria.
 
@@ -600,7 +638,8 @@ Gerado por `python3 analise/tendencia.py`, que também grava [`analise/tendencia
 
 ```bash
 python3 analise/tendencia.py                    # tabela da seção 7.6 e analise/tendencia.csv
-python3 -m unittest analise/test_tendencia.py   # 8 testes
+python3 analise/fila.py                         # fila de manutenção da seção 6.4
+python3 -m unittest discover -s analise         # 13 testes
 python3 docs/gerar_graficos.py                  # figuras das seções 7 e 8 (requer matplotlib)
 ```
 
@@ -610,7 +649,8 @@ O cálculo usa apenas a biblioteca padrão do Python, como definido no plano da 
 - o índice nos três exemplos da seção 4 (96,83; 68,00; 22,50);
 - a classificação sem arredondamento (79,995 é Atenção);
 - o resultado contra o gabarito da base: normais sem alerta, os quatro em degradação apontados e o `PMV-002` crítico;
-- os números do exemplo do `SAT-002`.
+- os números do exemplo do `SAT-002`;
+- a matriz, o efeito da tendência e a ordem da fila da seção 6.4 (`analise/test_fila.py`).
 
 O matplotlib é usado só para desenhar as figuras deste documento.
 
@@ -627,7 +667,7 @@ O matplotlib é usado só para desenhar as figuras deste documento.
 
 O painel foi pensado para o gestor de manutenção responder, numa tela só, a quatro perguntas: o que está ruim agora, o que vai piorar nos próximos meses, onde estão esses equipamentos e o que fazer primeiro.
 
-A FHWA observa que os equipamentos de sistemas inteligentes de transporte normalmente não têm uma métrica de desempenho formalmente estabelecida. A saúde deles costuma ser acompanhada por condição, disponibilidade, confiabilidade, MTBF e MTTR [[4]](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf). Por isso o painel mostra o índice junto com os componentes que o formam, e não só o número final.
+A FHWA observa que os equipamentos de sistemas inteligentes de transporte normalmente não têm uma métrica de desempenho formalmente estabelecida. A saúde deles costuma ser acompanhada por condição, disponibilidade, confiabilidade, tempo médio entre falhas (MTBF) e tempo médio de reparo (MTTR) [[4]](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf). Por isso o painel mostra o índice junto com os componentes que o formam, e não só o número final.
 
 ### 8.2 Simulação do painel com a base
 
@@ -649,13 +689,13 @@ A imagem abaixo foi gerada a partir da base e de `analise/tendencia.py`, com os 
 - **Gráfico de tendência.** Mostra os pontos reais e a reta juntos, com a projeção tracejada e o fundo colorido pelas faixas da seção 4. Assim o gestor vê o ritmo da queda e também um mês fora da curva, como o novembro do `CFTV-002`. Ao clicar num ativo na comparação, no mapa ou na fila, o gráfico passa a mostrar aquele equipamento.
 - **Comparação em barras horizontais**, ordenadas do pior para o melhor. Os 18 identificadores ficam legíveis no eixo vertical, e quem precisa de atenção fica no topo. Ao lado de cada barra aparecem o valor, a condição e a seta: ↓ para queda de pelo menos 1 ponto por mês, → para estável e ~ para variação alta.
 - **Condição indicada por cor, símbolo e texto** (● Normal, ▲ Atenção, ■ Crítica), para não depender só da cor (daltonismo, impressão em preto e branco).
-- **Criticidade separada da condição.** No mapa, a condição define a cor e o símbolo, e a criticidade define o tamanho do marcador. Seguindo a seção 3.2, um ativo pode estar bem e ser crítico, ou estar mal e ter pouco impacto.
+- **Criticidade separada da condição.** No mapa, a condição define a cor e o símbolo, e a criticidade define o tamanho do marcador. Seguindo a seção 3.2, um ativo pode estar na condição Normal e ter criticidade alta, ou estar na condição Crítica e ter criticidade baixa.
 - **Mapa.** Usa as coordenadas do cadastro, que são aproximadas (seção 3.1). Na Sprint 2 ele vira um mapa interativo sobre a base cartográfica. É o tipo de visualização que a FHWA documenta em agências de transporte: mapas de pontos em SIG com ícones de status por cor e informações de ordem de serviço [[4]](https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf).
-- **Fila.** A ordem e as ações da imagem são um exemplo, porque as definitivas vêm das regras da seção 6. A proposta desta seção é como a tendência entra: dentro do mesmo nível de prioridade, vai primeiro quem chega antes a 50, e um "risco iminente" sobe o equipamento um nível. Como esperado pelo gabarito (seção 10), o `PMV-002` aparece no topo.
+- **Fila.** A ordem e as ações da imagem são calculadas pela regra única da seção 6.4 (`analise/fila.py`): ocorrência grave, ação, criticidade, tempo estimado até 50 e ISA. A tendência entra em dois pontos: eleva a ação quando há alerta e, entre ativos com a mesma ação e a mesma criticidade, põe na frente quem chega antes a 50. Como esperado pelo gabarito (seção 10), o `PMV-002` aparece no topo.
 
 ### 8.4 Implementação na Sprint 2
 
-O painel corresponde às etapas 5 e 7 do plano da seção 10. Propomos:
+O painel corresponde às etapas 5 e 7 do plano da seção 10. As ferramentas escolhidas são:
 
 | Necessidade | Ferramenta | Motivo |
 |---|---|---|
@@ -664,7 +704,7 @@ O painel corresponde às etapas 5 e 7 do plano da seção 10. Propomos:
 | Gráficos interativos | Plotly | passar o mouse sobre um mês mostra o valor e os componentes |
 | Mapa interativo | Folium | marcadores sobre o mapa real, com as informações do ativo ao clicar |
 
-Essas são as bibliotecas que sugerimos para a escolha prevista na seção 10.
+O matplotlib, usado nas figuras deste documento, não entra no painel interativo.
 
 ## 9. Papel da análise computacional e da Inteligência Artificial
 
@@ -690,47 +730,56 @@ Na Sprint 2 a proposta deste documento vira um protótipo que roda. A ordem segu
 | 2 | Consulta: busca de um ativo pelo identificador e ordenação por indicador | 1 | Guilherme |
 | 3 | Cálculo do índice de saúde por equipamento e por mês | 1 | Guilherme |
 | 4 | Classificação e ação recomendada (índice × criticidade) | 3 | Nicolas |
-| 5 | Regressão linear do índice e previsão de cruzamento do limite | 3 | Julio |
-| 6 | Fila de manutenção ordenada por prioridade | 4 e 5 | Nicolas |
+| 5 | Regressão linear do índice e tempo estimado até o limiar de 50: já adiantada na Sprint 1 (`analise/tendencia.py`); falta ligá-la à leitura validada e reiniciar a série após reforma (seção 7.8) | 3 | Julio |
+| 6 | Fila de manutenção ordenada por prioridade: regra já escrita em `analise/fila.py`; falta tratar alarmes graves e dados insuficientes | 4 e 5 | Nicolas |
 | 7 | Painel: tendência, comparação dos índices e mapa | 3 a 6 | Julio e Jessica |
 | 8 | Testes com os três cenários e documentação | todos | Jessica e Matheus |
 
-**Tecnologias.** Python 3, usando só a biblioteca padrão para leitura dos dados, índice, regras e regressão. A regressão linear simples será implementada com a fórmula, sem biblioteca pronta, para que a equipe saiba explicar cada passo da conta. Os dados continuam em CSV, que é suficiente para 18 ativos e pode ser aberto em qualquer planilha. Para os gráficos e o mapa do painel será usada uma biblioteca de visualização, a definir no início da Sprint 2.
+**Tecnologias escolhidas.**
 
-**Como saber se funcionou.** A coluna `cenario_simulado` serve de gabarito: os dez equipamentos normais devem terminar classificados como normais, os cinco em degradação devem ser apontados antes de ficarem críticos, e o `PMV-002` (crítico, criticidade alta, fora de operação) deve aparecer no topo da fila.
+| Uso | Tecnologia | Motivo |
+|---|---|---|
+| Leitura dos dados, índice, regras, regressão e fila | Python 3, só com a biblioteca padrão | a regressão é feita pela fórmula, sem biblioteca pronta, para que a equipe saiba explicar cada passo da conta |
+| Armazenamento | arquivos CSV | suficientes para 18 ativos e abertos em qualquer planilha |
+| Testes | `unittest` | já vem com o Python |
+| Interface do painel | Streamlit | monta a tela em Python, com filtros prontos |
+| Gráficos e mapa | Plotly e Folium | interativos, como descrito na seção 8.4 |
+
+**Como saber se funcionou.** A coluna `cenario_simulado` serve de gabarito. Um ativo em degradação conta como detectado quando, com o ISA ainda em 50 ou mais, ele está na condição Atenção ou recebe um alerta de tendência. A tabela separa o que a versão da Sprint 1 já mede (seção 7.6) do que falta alcançar.
+
+| Critério | Resultado na Sprint 1 | Meta da Sprint 2 |
+|---|---|---|
+| Nenhum dos 10 ativos do cenário normal recebe alerta de tendência nem chega à condição Crítica | cumprido: 10 de 10 | manter |
+| Os 10 ativos do cenário normal ficam na condição Normal | 9 de 10: o `CFTV-005` fica em Atenção porque os 23 alarmes do mês zeram a nota A, embora não tenha falhas | 10 de 10, contando só alarmes relevantes e deduplicados, como prevê a seção 4.3 |
+| Os 5 ativos em degradação são detectados antes de chegar a 50 | 5 de 5 em Atenção; 4 de 5 com alerta de tendência (o `PMV-003` cai devagar demais para o filtro de −1 ponto/mês) | manter os 5 detectados e avaliar se o filtro de inclinação deve mudar por tipo de equipamento |
+| O `PMV-002` (falha em aberto, criticidade alta) aparece no topo da fila | cumprido | manter, e testar o caso de falha em aberto com ISA alto |
 
 ## Estrutura do repositório
 
 ```
 dados/
-  gerar_base.py      gera os três arquivos abaixo
+  gerar_base.py        gera os três arquivos abaixo
   ativos.csv
   ocorrencias.csv
   historico.csv
+analise/
+  tendencia.py         ISA mensal, regressão e alerta de tendência (seção 7)
+  tendencia.csv        resultado por equipamento
+  fila.py              ação recomendada e ordem da fila (seção 6.4)
+  test_tendencia.py
+  test_fila.py
 docs/
+  gerar_diagrama.py    desenha o diagrama da arquitetura
   arquitetura-cma.png
   arquitetura-cma.svg
-  gerar_diagrama.py  desenha o diagrama
+  gerar_graficos.py    desenha as figuras das seções 7 e 8
+  tendencia-isa.png
+  painel-cma.png
 ```
 
 ## Referências
 
-> **A preencher (todos).** Cada fonte citada precisa ter sido aberta e conferida por quem a usou.
-
-### Seções 1, 2 e 4
-
-- [Frente 1 · Opção A — análise de equipamentos rodoviários (Notion)](https://app.notion.com/p/424fe3a02e69802e8892fce6401d7c5e).
-- [Frente 2 · Opção C — modelagem do índice de saúde (Notion)](https://app.notion.com/p/424fe3a02e6980939768ed6d26fee997).
-- FHWA. [Inventorying, Documenting, and Configuring Traffic Management System Assets and Resources](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-25-031.pdf). Relatório FHWA-HRT-25-031.
-- FHWA. [Guidelines for Transportation Management Systems Maintenance Concept and Plans](https://ops.fhwa.dot.gov/docs/TMSMaintCptandPlans/toc.htm).
-- Motiva. [Rodovias](https://rodovias.motiva.com.br/) e [Sobre a Motiva](https://www.motiva.com.br/motiva/sobre-a-motiva/).
-- As duas pesquisas também citam os relatórios FHWA-HOP-20-025 e FHWA-HRT-24-091, listados abaixo.
-
-### Seção 6 (Nicolas)
-
-- [Frente 3 · Opção A — regras de diagnóstico e priorização (Notion)](https://app.notion.com/p/424fe3a02e6980689b7de6f564052fac).
-
-### Seções 7 a 9 (Julio)
+Os números entre colchetes no texto remetem a esta lista. Nas seções 4 e 7 a 9, os relatórios da FHWA também aparecem com link direto pelo código.
 
 1. SHAH, V.; PECHEUX, B.; KRAEMER, S.; LEDBETTER, G. **Predictive Analytics for Traffic Management Systems**. Washington, DC: Federal Highway Administration, 2024. (FHWA-HRT-24-091). Disponível em: https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-24-091.pdf. Acesso em: 1 dez. 2026.
 
@@ -739,3 +788,19 @@ docs/
 3. MATHWORKS. **linearDegradationModel**: Predictive Maintenance Toolbox. Natick: The MathWorks. Disponível em: https://www.mathworks.com/help/predmaint/ref/lineardegradationmodel.html. Acesso em: 1 dez. 2026.
 
 4. BIRRIEL, E.; LUKASIK, D.; CLEARY, C.; CLARK, T.; MALONE, T. **Performance Measures and Health Index of Intelligent Transportation Systems Assets**. Washington, DC: Federal Highway Administration, 2022. (FHWA-HOP-20-025). Disponível em: https://ops.fhwa.dot.gov/publications/fhwahop20025/fhwahop20025.pdf. Acesso em: 1 dez. 2026.
+
+5. FEDERAL HIGHWAY ADMINISTRATION. **Inventorying, Documenting, and Configuring Traffic Management System Assets and Resources**. Washington, DC: Federal Highway Administration. (FHWA-HRT-25-031). Disponível em: https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-HRT-25-031.pdf. Acesso em: 1 dez. 2026.
+
+6. FEDERAL HIGHWAY ADMINISTRATION. **Guidelines for Transportation Management Systems Maintenance Concept and Plans**. Washington, DC: Federal Highway Administration, 2002. (FHWA-OP-04-011). Disponível em: https://ops.fhwa.dot.gov/docs/TMSMaintCptandPlans/toc.htm. Acesso em: 1 dez. 2026.
+
+7. MOTIVA. **Sobre a Motiva** e **Rodovias**. Disponível em: https://www.motiva.com.br/motiva/sobre-a-motiva/ e https://rodovias.motiva.com.br/. Acesso em: 1 dez. 2026.
+
+8. FIAP. **Enterprise Challenge 2026 — Motiva + FIAP: Sprint 1**. Enunciado da atividade da Fase 4, portal FIAP ON, 2026.
+
+### Pesquisas da equipe
+
+Documentos de trabalho no Notion da equipe, de onde saíram as seções 1, 2, 4 e 6:
+
+- [Frente 1 · Opção A — análise de equipamentos rodoviários](https://app.notion.com/p/424fe3a02e69802e8892fce6401d7c5e) (Jessica).
+- [Frente 2 · Opção C — modelagem do índice de saúde](https://app.notion.com/p/424fe3a02e6980939768ed6d26fee997) (Guilherme).
+- [Frente 3 · Opção A — regras de diagnóstico e priorização](https://app.notion.com/p/424fe3a02e6980689b7de6f564052fac) (Nicolas).
