@@ -1,0 +1,11 @@
+sigla,nome,prioridade,consumo_kw,capacidade,mensagens_h,status
+GER,Geração renovável,Crítica,0.8,Até 60 kW solar e eólica,12,ativo
+ARM,Armazenamento de energia,Crítica,0.6,240 kWh; alerta em 50 kWh,24,ativo
+CTRL,Centro de Controle,Crítica,2.4,Monitora 10 módulos,60,ativo
+HAB,Habitação e suporte à vida,Crítica,11.0,8 tripulantes,24,ativo
+OXI,Produção de oxigênio,Crítica,6.5,16 kg/dia; reserva de 20 kg,30,ativo
+MED,Centro Médico,Crítica,3.0,2 atendimentos simultâneos,30,ativo
+COM,Comunicação,Alta,2.2,20 enlaces internos,120,ativo
+AGR,Agricultura,Alta,7.0,30 kg por semana,12,ativo
+REC,Processamento de Recursos,Alta,4.5,10 kg de material por dia,18,ativo
+LAB,Laboratório Científico,Média,3.5,6 amostras por dia,18,ativo

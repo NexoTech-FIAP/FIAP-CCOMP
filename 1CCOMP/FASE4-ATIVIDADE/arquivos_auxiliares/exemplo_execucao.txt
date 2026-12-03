@@ -1,0 +1,587 @@
+
+SIGIC iniciado com sucesso!
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 1
+
+=== LISTA DE MÓDULOS ===
+Sigla Módulo                        Prioridade   Consumo  Status
+GER   Geração renovável             Crítica       0.8 kW  ativo
+ARM   Armazenamento de energia      Crítica       0.6 kW  ativo
+CTRL  Centro de Controle            Crítica       2.4 kW  ativo
+HAB   Habitação e suporte à vida    Crítica      11.0 kW  ativo
+OXI   Produção de oxigênio          Crítica       6.5 kW  ativo
+MED   Centro Médico                 Crítica       3.0 kW  ativo
+COM   Comunicação                   Alta          2.2 kW  ativo
+AGR   Agricultura                   Alta          7.0 kW  ativo
+REC   Processamento de Recursos     Alta          4.5 kW  ativo
+LAB   Laboratório Científico        Média         3.5 kW  ativo
+Consumo total da colônia: 41.5 kW
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 2
+
+=== CONSULTA DE MÓDULO ===
+Digite a sigla do módulo: MED
+
+Módulo: MED - Centro Médico
+Prioridade: Crítica
+Consumo: 3.0 kW
+Capacidade: 2 atendimentos simultâneos
+Comunicação: 30 mensagens por hora
+Status: ativo
+Conexões diretas:
+  CTRL Centro de Controle             140 m  9 ms
+  OXI  Produção de oxigênio           150 m  2 ms
+  LAB  Laboratório Científico         140 m  3 ms
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 8
+
+=== CAMINHO MÍNIMO (DIJKSTRA) ===
+Digite o módulo de origem: CTRL
+Digite o módulo de destino: MED
+
+Critério de otimização:
+1 - Menor distância (energia)
+2 - Menor tempo (dados)
+Escolha o critério: 1
+
+Caminho de Centro de Controle até Centro Médico:
+CTRL -> MED
+Custo total: 140 m
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 8
+
+=== CAMINHO MÍNIMO (DIJKSTRA) ===
+Digite o módulo de origem: CTRL
+Digite o módulo de destino: MED
+
+Critério de otimização:
+1 - Menor distância (energia)
+2 - Menor tempo (dados)
+Escolha o critério: 2
+
+Caminho de Centro de Controle até Centro Médico:
+CTRL -> HAB -> OXI -> MED
+Custo total: 6 ms
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 6
+
+=== BUSCA EM LARGURA (BFS) ===
+Digite a sigla do módulo de origem: ARM
+
+Ordem de visitação:
+ARM, GER, CTRL, HAB, REC, MED, COM, OXI, LAB, AGR
+
+Distância em saltos a partir da origem:
+0 salto(s): ARM
+1 salto(s): GER, CTRL, HAB
+2 salto(s): REC, MED, COM, OXI
+3 salto(s): LAB, AGR
+
+Total de módulos alcançados: 10
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 7
+
+=== BUSCA EM PROFUNDIDADE (DFS) ===
+Digite a sigla do módulo de origem: ARM
+
+Ordem de visitação:
+ARM, GER, REC, CTRL, HAB, OXI, MED, LAB, AGR, COM
+
+Total de módulos alcançados: 10
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 10
+
+=== ANÁLISE DE CONEXÕES CRÍTICAS ===
+
+Conexão crítica: GER <-> ARM
+Módulos isolados se ela falhar: GER, REC
+
+Conexão crítica: GER <-> REC
+Módulos isolados se ela falhar: REC
+
+Conexão crítica: CTRL <-> COM
+Módulos isolados se ela falhar: COM
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 11
+
+=== ANÁLISE DE MÓDULOS CRÍTICOS ===
+
+Módulo crítico: GER - Geração renovável
+Grupos resultantes da indisponibilidade:
+Grupo 1: ARM, CTRL, HAB, OXI, MED, LAB, AGR, COM
+Grupo 2: REC
+
+Módulo crítico: ARM - Armazenamento de energia
+Grupos resultantes da indisponibilidade:
+Grupo 1: GER, REC
+Grupo 2: CTRL, HAB, OXI, MED, LAB, AGR, COM
+
+Módulo crítico: CTRL - Centro de Controle
+Grupos resultantes da indisponibilidade:
+Grupo 1: GER, ARM, HAB, OXI, MED, LAB, AGR, REC
+Grupo 2: COM
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 12
+
+=== PERDAS DE ENERGIA NOS CABOS ===
+A energia sai de ARM e chega a cada módulo pelo menor caminho (Dijkstra).
+Perda em cada conexão: R * I², com R = 2 * rho * d / s  e  I = P / V
+
+Cabos de 16 mm², da conexão que mais perde para a que menos perde:
+  Conexão         Carga     Perda
+  ARM - HAB     24.5 kW    1984 W
+  HAB - OXI     13.5 kW     562 W
+  ARM - CTRL    11.1 kW     407 W
+  OXI - AGR      7.0 kW     151 W
+  CTRL - MED     6.5 kW     130 W
+  GER - ARM      5.3 kW      74 W
+  GER - REC      4.5 kW      67 W
+  MED - LAB      3.5 kW      38 W
+  CTRL - COM     2.2 kW      15 W
+  Sem carga hoje (ficam como rota reserva): CTRL - HAB, OXI - MED, LAB - AGR
+
+  Entregue aos módulos:  40.9 kW
+  Perdido nos cabos:     3.43 kW
+  Eficiência:            92.3%
+
+Autonomia da bateria de 240 kWh com tudo ligado: 5.3 h (a noite marciana dura cerca de 12 h)
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 13
+
+=== OTIMIZAÇÃO: BITOLA IDEAL DOS CABOS ===
+Massa total trazida da Terra em função da bitola s (mm²):
+  M(s) = a/s + b*s, com a = 8228 e b = 9.13
+  a/s: painéis e baterias extras para repor a energia perdida nos cabos
+  b*s: massa dos próprios cabos
+
+    Bitola     Perda  Eficiência  Massa total  Derivada
+    10 mm²   5.49 kW      88.2%       914 kg     -73.2
+    16 mm²   3.43 kW      92.3%       660 kg     -23.0  <- instalada hoje
+    25 mm²   2.19 kW      94.9%       557 kg      -4.0
+    35 mm²   1.57 kW      96.3%       554 kg       2.4
+    50 mm²   1.10 kW      97.4%       621 kg       5.8
+    70 mm²   0.78 kW      98.1%       756 kg       7.4
+    95 mm²   0.58 kW      98.6%       954 kg       8.2
+
+Ponto crítico, M'(s) = 0:      s* = raiz(a/b) = 30.03 mm²
+Derivada segunda em s*:        0.608 (positiva, então é mínimo)
+Gradiente descendente:         30.03 mm² em 41 passos, saindo de 16 mm²
+Bitola comercial mais próxima: 35 mm²
+
+Trocar 16 mm² por 35 mm²: 106 kg a menos para lançar, perda de 3.43 para 1.57 kW e eficiência de 92.3% para 96.3%.
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 14
+
+=== SIMULAÇÃO: FALHA EM UMA CONEXÃO ===
+Primeiro módulo da conexão: ARM
+Segundo módulo da conexão: HAB
+
+Cabo ARM - HAB rompido:
+  Módulo    Antes   Depois  Nova rota de energia
+  HAB       150 m    280 m  ARM -> CTRL -> HAB
+  OXI       290 m    420 m  ARM -> CTRL -> HAB -> OXI
+  AGR       430 m    560 m  ARM -> CTRL -> HAB -> OXI -> AGR
+
+Depois da falha:
+  Entregue aos módulos:  40.9 kW
+  Perdido nos cabos:     6.94 kW
+  Eficiência:            85.5%
+  (antes: eficiência de 92.3%)
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 15
+
+=== SIMULAÇÃO: MÓDULO EM MANUTENÇÃO ===
+Módulo em manutenção: CTRL
+
+Centro de Controle desligado e sem repassar energia:
+  Módulo    Antes   Depois  Nova rota de energia
+  MED       290 m    440 m  ARM -> HAB -> OXI -> MED
+  COM       290 m      ---  SEM ENERGIA
+  LAB       430 m    570 m  ARM -> HAB -> OXI -> AGR -> LAB
+
+Durante a manutenção:
+  Entregue aos módulos:  36.3 kW
+  Perdido nos cabos:     4.96 kW
+  Eficiência:            88.0%
+  SEM ENERGIA:          COM
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 16
+
+=== SIMULAÇÃO: RACIONAMENTO DE ENERGIA ===
+Consumo normal da colônia: 41.5 kW
+Energia disponível (kW): 28
+
+  LIGADO    ARM  Armazenamento de energia        0.6 kW  Crítica
+  LIGADO    GER  Geração renovável               0.8 kW  Crítica
+  LIGADO    CTRL Centro de Controle              2.4 kW  Crítica
+  LIGADO    MED  Centro Médico                   3.0 kW  Crítica
+  LIGADO    OXI  Produção de oxigênio            6.5 kW  Crítica
+  LIGADO    HAB  Habitação e suporte à vida     11.0 kW  Crítica
+  LIGADO    COM  Comunicação                     2.2 kW  Alta
+  DESLIGADO REC  Processamento de Recursos       4.5 kW  Alta
+  DESLIGADO AGR  Agricultura                     7.0 kW  Alta
+  DESLIGADO LAB  Laboratório Científico          3.5 kW  Média
+Sobra: 1.5 kW
+Autonomia da bateria nesse modo: 8.6 h (com tudo ligado: 5.3 h)
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 17
+
+=== SIMULAÇÃO: NOVA CONEXÃO ===
+Primeiro módulo: REC
+Segundo módulo: HAB
+Comprimento do cabo (m): 240
+Tempo de transmissão (ms): 4
+
+Conexões críticas: de 3 para 1
+  ainda crítica: CTRL - COM (isola COM)
+Eficiência da distribuição: de 92.3% para 92.3%
+Custo: 21 kg de cabo de 16 mm²
+
+===================================
+       SISTEMA SIGIC
+===================================
+1 - Listar módulos
+2 - Consultar módulo
+3 - Visualizar conexões
+4 - Consultar matriz de adjacência
+5 - Consultar lista de adjacência
+6 - Buscar módulos (BFS)
+7 - Percorrer rede (DFS)
+8 - Encontrar caminho mínimo (Dijkstra)
+9 - Consultar métricas da infraestrutura
+10 - Identificar conexões críticas
+11 - Identificar módulos críticos
+12 - Analisar perdas de energia nos cabos
+13 - Otimizar a bitola dos cabos
+14 - Simular falha em uma conexão
+15 - Simular módulo em manutenção
+16 - Simular racionamento de energia
+17 - Simular nova conexão
+0 - Encerrar sistema
+===================================
+
+Escolha uma opção: 0
+
+SIGIC encerrado. Até mais!
