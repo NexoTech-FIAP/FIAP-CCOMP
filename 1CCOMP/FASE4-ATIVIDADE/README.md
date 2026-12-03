@@ -222,8 +222,18 @@ Quando todas as verificações forem aprovadas, será exibida a mensagem:
 ```text
 Todos os testes passaram.
 ```
+## 13. Sustentabilidade e governança
 
-## 13. Considerações finais
+As análises do SIGIC foram usadas para propor melhorias na infraestrutura da colônia:
+
+- **Pontos frágeis:** a ligação GER–ARM é a única ponte entre a geração e o resto da base. Simulando duas conexões novas (GER–HAB e COM–LAB), as conexões críticas caem de 3 para 1.
+- **Prioridades:** os módulos foram divididos em quatro níveis. Habitação, oxigênio e centro médico nunca são desligados, e o laboratório é o primeiro corte em caso de falta de energia.
+- **Energia:** com o modo economia, a autonomia da bateria sobe de 4,6 para quase 8 horas.
+- **Governança:** o sistema sugere rotas e cortes, mas decisões que afetam suporte à vida passam pelo Centro de Controle.
+
+A análise completa está em `documentacao_complementar.pdf`.
+
+## 14. Considerações finais
 
 O SIGIC aplica conceitos fundamentais da Ciência da Computação na representação e análise de uma infraestrutura interconectada.
 
