@@ -1,96 +1,183 @@
-# SIGIC · Algoritmos de grafos (Fase 4)
+# SIGIC — Sistema Inteligente de Gerenciamento da Infraestrutura da Colônia
 
-Parte de grafos do Sistema Inteligente de Gerenciamento da Infraestrutura da Colônia. As demais partes (infraestrutura e diagrama, interface, modelagem e documentação) entram nesta mesma pasta.
+## 1. Apresentação do projeto
 
-## Como executar
+O SIGIC (Sistema Inteligente de Gerenciamento da Infraestrutura da Colônia) é um sistema desenvolvido em Python para representar, consultar e analisar as conexões entre os módulos de infraestrutura da colônia fictícia Aurora Siger.
 
-Só é preciso o Python 3, sem instalar nada. A partir desta pasta:
+O projeto utiliza conceitos de estruturas de dados e algoritmos de grafos para representar a rede de infraestrutura, consultar informações dos módulos, identificar caminhos mínimos e analisar a conectividade da rede.
 
-```
-python exemplo_grafos.py   # mostra um exemplo de cada algoritmo
-python test_grafos.py      # roda os testes
-```
+A implementação atual reúne o sistema principal e a contribuição de algoritmos de grafos. Outras partes do projeto serão integradas conforme a entrega dos demais integrantes da equipe.
 
-| Arquivo | O que faz |
+## 2. Objetivos
+
+- Representar a infraestrutura da colônia por meio de grafos.
+- Organizar os módulos e suas conexões.
+- Permitir consultas sobre os módulos e a rede.
+- Aplicar algoritmos de busca em grafos.
+- Identificar caminhos de menor custo.
+- Analisar conexões e módulos críticos.
+- Apresentar métricas relacionadas à estrutura da rede.
+
+## 3. Tecnologias utilizadas
+
+- Python 3
+- Estruturas de dados: listas, tuplas, matrizes e dicionários.
+- Algoritmos de grafos: BFS, DFS e Dijkstra.
+- Ambiente de desenvolvimento: Visual Studio Code.
+
+## 4. Organização dos arquivos
+
+| Arquivo | Descrição |
 |---|---|
-| [algoritmos.py](algoritmos.py) | BFS, DFS, Dijkstra, pontos críticos e métricas da rede |
-| [rede.py](rede.py) | Formato da rede, matriz e lista de adjacência, cópias da rede com falhas |
-| [exemplo_grafos.py](exemplo_grafos.py) | Rede provisória e exemplo de execução |
-| [test_grafos.py](test_grafos.py) | Testes com `assert`, só com a biblioteca padrão |
+| `codigo_fonte.py` | Sistema principal, menu interativo e consultas. |
+| `algoritmos.py` | Implementação dos algoritmos de grafos e análises da rede. |
+| `rede.py` | Funções de construção e manipulação da representação da rede. |
+| `exemplo_grafos.py` | Dados da rede utilizada como exemplo. |
+| `test_grafos.py` | Testes dos algoritmos por meio de verificações com `assert`. |
+| `README.md` | Documentação do projeto. |
 
-## Formato da rede
+## 5. Representação da infraestrutura
 
-Os algoritmos recebem a rede como um dicionário:
+A infraestrutura é representada como um grafo não direcionado, no qual:
 
-```python
-rede = {
-    "modulos":  [("ARM", ...), ("CTRL", ...)],          # tuplas; a sigla vem primeiro
-    "estado":   {"ARM": {"consumo_kw": 1.5, "status": "ativo"}},
-    "conexoes": [("ARM", "CTRL", 150.0, 2.0)],          # origem, destino, distância (m), tempo (ms)
-}
-```
+- Os vértices representam os módulos da colônia.
+- As arestas representam as conexões entre os módulos.
+- Os pesos representam distâncias ou tempos de conexão.
 
-O grafo é não direcionado, porque energia e dados circulam nos dois sentidos. A rede de [exemplo_grafos.py](exemplo_grafos.py), com 10 módulos e 12 conexões, é provisória: quando os módulos e os pesos da colônia forem definidos, basta trocar os dados, e os valores esperados nos testes mudam junto.
+A estrutura de dados utiliza um dicionário com três elementos principais:
 
-## Algoritmos
+- `modulos`: relação dos módulos existentes.
+- `estado`: informações operacionais, como consumo energético e status.
+- `conexoes`: relações entre os módulos, com distância e tempo.
 
-Todos foram escritos pela equipe, sem bibliotecas de grafos.
+### 5.1 Lista de adjacência
 
-| Algoritmo | Para que o SIGIC usa |
+A lista de adjacência organiza os vizinhos de cada módulo, facilitando a consulta das conexões e a execução dos algoritmos de busca.
+
+### 5.2 Matriz de adjacência
+
+A matriz de adjacência representa as conexões entre todos os pares de módulos. Os valores armazenados podem representar distância ou tempo.
+
+## 6. Funcionalidades do sistema principal
+
+O arquivo `codigo_fonte.py` reúne um menu interativo para utilização do SIGIC.
+
+O sistema disponibiliza as seguintes opções:
+
+| Opção | Funcionalidade |
 |---|---|
-| **BFS** (busca em largura) | Explorar a rede em camadas e contar quantas conexões separam dois módulos. Também confere se todos os módulos continuam alcançáveis depois de uma falha |
-| **DFS** (busca em profundidade) | Percorrer a rede e separar os grupos de módulos que ficaram isolados uns dos outros |
-| **Dijkstra** | Achar o caminho de menor custo entre dois módulos, por distância (energia) ou por tempo (dados) |
+| 1 | Listar módulos da infraestrutura. |
+| 2 | Consultar informações de um módulo. |
+| 3 | Visualizar conexões da rede. |
+| 4 | Consultar matriz de adjacência. |
+| 5 | Consultar lista de adjacência. |
+| 6 | Realizar busca em largura (BFS). |
+| 7 | Realizar busca em profundidade (DFS). |
+| 8 | Encontrar caminho mínimo utilizando Dijkstra. |
+| 9 | Consultar métricas da rede. |
+| 10 | Identificar conexões críticas. |
+| 11 | Identificar módulos críticos. |
+| 0 | Encerrar o sistema. |
 
-A BFS e a DFS usam a lista de adjacência, porque só precisam saber quem é vizinho de quem. O Dijkstra usa a matriz de adjacência, porque precisa do peso de cada conexão. Ele é a versão simples: a cada rodada escolhe o módulo aberto com o menor custo, fecha esse módulo e tenta melhorar o custo dos vizinhos. Para uma rede deste tamanho, percorrer a lista inteira a cada rodada é rápido o bastante.
+O menu permite que o usuário realize consultas e análises sem precisar executar diretamente as funções dos arquivos auxiliares.
 
-O mesmo par de módulos pode ter rotas diferentes conforme o peso. Na rede provisória, do Centro de Controle ao Centro Médico:
+## 7. Algoritmos implementados
 
+### 7.1 Busca em largura (BFS)
+
+O algoritmo BFS (Breadth-First Search) percorre a rede por níveis, visitando primeiro os módulos mais próximos da origem.
+
+No SIGIC, permite identificar a ordem de visitação, os níveis de distância em número de conexões e a quantidade de módulos alcançados.
+
+### 7.2 Busca em profundidade (DFS)
+
+O algoritmo DFS (Depth-First Search) percorre a rede explorando um caminho até onde for possível antes de retornar e explorar outras conexões.
+
+É utilizado para percorrer a infraestrutura e auxiliar na identificação de componentes conectados.
+
+### 7.3 Algoritmo de Dijkstra
+
+O algoritmo de Dijkstra identifica caminhos de menor custo entre dois módulos.
+
+No SIGIC, o usuário pode escolher o critério de otimização:
+
+- Distância, em metros.
+- Tempo, em milissegundos.
+
+O sistema apresenta o caminho encontrado e o custo total correspondente.
+
+### 7.4 Componentes conexos
+
+A análise de componentes conexos permite identificar grupos de módulos que permanecem conectados entre si.
+
+Essa análise auxilia na avaliação da continuidade da infraestrutura.
+
+## 8. Análises da rede
+
+### 8.1 Métricas
+
+O sistema calcula:
+
+- Quantidade de módulos.
+- Quantidade de conexões.
+- Densidade da rede.
+- Grau médio dos vértices.
+- Grau individual de cada módulo.
+- Média de saltos entre módulos alcançáveis.
+- Quantidade de componentes conexos.
+
+### 8.2 Conexões críticas
+
+O sistema verifica o impacto da remoção individual de cada conexão sobre a conectividade da rede, identificando aquelas cuja retirada provoca a separação de módulos em grupos.
+
+### 8.3 Módulos críticos
+
+O sistema avalia o impacto da retirada de cada módulo, identificando situações em que sua indisponibilidade divide a infraestrutura em diferentes componentes.
+
+## 9. Execução do sistema
+
+Para executar o SIGIC, é necessário ter Python 3 instalado.
+
+Abra o terminal na pasta `FASE4-ATIVIDADE` e execute:
+
+```bash
+python codigo_fonte.py
 ```
-energia (menor distância):  CTRL -> MED                 140 m
-dados (menor tempo):        CTRL -> HAB -> OXI -> MED   6 ms, contra 9 ms da conexão direta
+
+O menu principal será exibido no terminal. Digite o número correspondente à funcionalidade desejada.
+
+Para encerrar, selecione a opção `0`.
+
+## 10. Execução dos testes
+
+O arquivo `test_grafos.py` contém verificações automatizadas utilizando a instrução `assert`.
+
+Para executar os testes, utilize:
+
+```bash
+python test_grafos.py
 ```
 
-Quando não existe ligação entre origem e destino, `caminho_minimo` devolve `(None, infinito)` em vez de dar erro.
+Quando todas as verificações forem aprovadas, será exibida a mensagem:
 
-## Conexões críticas e eficiência
-
-**Conexões críticas.** O sistema retira uma conexão de cada vez e roda a BFS. Se algum módulo deixa de ser alcançado, a conexão é crítica. Com os módulos é igual: retira um de cada vez e conta os grupos com a DFS.
-
-**Eficiência.** `metricas` resume a rede com o número de módulos e conexões, a densidade (conexões existentes sobre as possíveis), o grau médio e a média de saltos entre dois módulos, calculada com uma BFS por módulo.
-
-Saída de `exemplo_grafos.py` com a rede provisória:
-
+```text
+Todos os testes passaram.
 ```
-BFS a partir de ARM (módulos por número de saltos)
-  0 salto(s): ARM
-  1 salto(s): GER, CTRL, HAB
-  2 salto(s): REC, MED, COM, OXI
-  3 salto(s): LAB, AGR
 
-DFS a partir de ARM (ordem de visita)
-  ARM, GER, REC, CTRL, HAB, OXI, MED, LAB, AGR, COM
+## 11. Dados de exemplo e integração
 
-Dijkstra
-  ARM até MED (distancia): ARM -> CTRL -> MED  [290 m]
-  CTRL até MED (distancia): CTRL -> MED  [140 m]
-  CTRL até MED (tempo): CTRL -> HAB -> OXI -> MED  [6 ms]
+A implementação atual utiliza uma rede de exemplo definida em `exemplo_grafos.py`, com dez módulos e doze conexões.
 
-Conexões críticas (se falharem, isolam módulos)
-  GER-ARM: isola GER, REC
-  GER-REC: isola REC
-  CTRL-COM: isola COM
+Esses dados são provisórios e servem para demonstrar o funcionamento dos algoritmos e das funcionalidades do sistema.
 
-Módulos críticos (se pararem, dividem a rede)
-  GER: rede dividida em 2 grupos
-  ARM: rede dividida em 2 grupos
-  CTRL: rede dividida em 2 grupos
+A integração definitiva deverá considerar os módulos, as conexões, os parâmetros operacionais e as informações da infraestrutura definidos pela equipe.
 
-Eficiência da rede
-  10 módulos, 12 conexões, densidade 27%
-  grau médio 2.4, média de 2.38 saltos entre dois módulos
+## 12. Considerações finais
 
-Falha na conexão CTRL-COM
-  ARM até COM (distancia): sem caminho
-  grupos de módulos: 2
-```
+O SIGIC aplica conceitos fundamentais da Ciência da Computação na representação e análise de uma infraestrutura interconectada.
+
+A utilização de estruturas de dados, algoritmos de busca e caminhos mínimos permite explorar diferentes aspectos da conectividade e da disponibilidade da rede.
+
+A implementação foi organizada em arquivos separados, favorecendo a modularização, a manutenção e a integração das contribuições dos integrantes da equipe.
+
+O projeto permanece em desenvolvimento, aguardando a integração das demais partes previstas na atividade.
