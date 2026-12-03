@@ -6,7 +6,17 @@ O SIGIC (Sistema Inteligente de Gerenciamento da Infraestrutura da Colônia) é 
 
 O projeto utiliza conceitos de estruturas de dados e algoritmos de grafos para representar a rede de infraestrutura, consultar informações dos módulos, identificar caminhos mínimos e analisar a conectividade da rede.
 
-A implementação atual reúne o sistema principal e a contribuição de algoritmos de grafos. Outras partes do projeto serão integradas conforme a entrega dos demais integrantes da equipe.
+A implementação reúne o sistema principal, a definição da rede, os algoritmos de grafos, a modelagem matemática das perdas de energia e as simulações de situações operacionais.
+
+### Equipe
+
+| Integrante | RM |
+|---|---|
+| Guilherme Augusto Ciconi Torquato | RM574912 |
+| Jessica Marques Nazareth da Silva | RM575170 |
+| Julio Cesar Victorio Fernandes | RM574452 |
+| Matheus Luiz Neiva Rossilho Moysés | RM574836 |
+| Nicolas Jordão Souza | RM575020 |
 
 ## 2. Objetivos
 
@@ -17,10 +27,12 @@ A implementação atual reúne o sistema principal e a contribuição de algorit
 - Identificar caminhos de menor custo.
 - Analisar conexões e módulos críticos.
 - Apresentar métricas relacionadas à estrutura da rede.
+- Modelar a perda de energia nos cabos e otimizar a bitola.
+- Simular falhas, manutenção, racionamento e expansão da rede.
 
 ## 3. Tecnologias utilizadas
 
-- Python 3
+- Python 3, apenas com a biblioteca padrão.
 - Estruturas de dados: listas, tuplas, matrizes e dicionários.
 - Algoritmos de grafos: BFS, DFS e Dijkstra.
 - Ambiente de desenvolvimento: Visual Studio Code.
@@ -31,9 +43,14 @@ A implementação atual reúne o sistema principal e a contribuição de algorit
 |---|---|
 | `codigo_fonte.py` | Sistema principal, menu interativo e consultas. |
 | `algoritmos.py` | Implementação dos algoritmos de grafos e análises da rede. |
-| `rede.py` | Funções de construção e manipulação da representação da rede. |
-| `exemplo_grafos.py` | Dados da rede utilizada como exemplo. |
-| `test_grafos.py` | Testes dos algoritmos por meio de verificações com `assert`. |
+| `rede.py` | Leitura dos dados e construção da representação da rede. |
+| `modelagem.py` | Modelagem matemática das perdas nos cabos e otimização da bitola. |
+| `simulacoes.py` | Simulações de falha, manutenção, racionamento e expansão. |
+| `test_sigic.py` | Testes por meio de verificações com `assert`. |
+| `rede_colonia.pdf` | Relatório de definição da rede, com o mapa dos módulos e conexões. |
+| `arquivos_auxiliares/modulos.csv` | Módulos e suas características. |
+| `arquivos_auxiliares/conexoes.csv` | Conexões com distância e tempo. |
+| `arquivos_auxiliares/exemplo_execucao.txt` | Exemplo de execução do sistema. |
 | `README.md` | Documentação do projeto. |
 
 ## 5. Representação da infraestrutura
@@ -46,9 +63,11 @@ A infraestrutura é representada como um grafo não direcionado, no qual:
 
 A estrutura de dados utiliza um dicionário com três elementos principais:
 
-- `modulos`: relação dos módulos existentes.
-- `estado`: informações operacionais, como consumo energético e status.
-- `conexoes`: relações entre os módulos, com distância e tempo.
+- `modulos`: lista de tuplas com os dados fixos de cada módulo (sigla e nome). A tupla foi escolhida porque esses dados não mudam durante a execução.
+- `estado`: dicionário com as informações operacionais de cada módulo (consumo, prioridade, capacidade, comunicação e status). O dicionário permite buscar um módulo diretamente pela sigla.
+- `conexoes`: lista de tuplas (origem, destino, distância, tempo). A lista mantém a ordem do arquivo e é fácil de percorrer e de copiar nas simulações.
+
+Os dados são lidos dos arquivos `modulos.csv` e `conexoes.csv`, que seguem a definição apresentada em `rede_colonia.pdf`. Os valores são fictícios e foram estimados para a simulação.
 
 ### 5.1 Lista de adjacência
 
@@ -77,6 +96,12 @@ O sistema disponibiliza as seguintes opções:
 | 9 | Consultar métricas da rede. |
 | 10 | Identificar conexões críticas. |
 | 11 | Identificar módulos críticos. |
+| 12 | Analisar perdas de energia nos cabos e a autonomia da bateria. |
+| 13 | Otimizar a bitola dos cabos. |
+| 14 | Simular falha em uma conexão. |
+| 15 | Simular módulo em manutenção. |
+| 16 | Simular racionamento de energia. |
+| 17 | Simular nova conexão. |
 | 0 | Encerrar o sistema. |
 
 O menu permite que o usuário realize consultas e análises sem precisar executar diretamente as funções dos arquivos auxiliares.
@@ -134,7 +159,41 @@ O sistema verifica o impacto da remoção individual de cada conexão sobre a co
 
 O sistema avalia o impacto da retirada de cada módulo, identificando situações em que sua indisponibilidade divide a infraestrutura em diferentes componentes.
 
-## 9. Execução do sistema
+## 9. Modelagem matemática
+
+O fenômeno modelado é a perda de energia nos cabos. Todo cabo tem resistência, então parte da energia vira calor no caminho. Cabo mais grosso perde menos, mas pesa mais, e cada quilo levado a Marte custa caro.
+
+### 9.1 Fórmulas e variáveis
+
+| Fórmula | Significado |
+|---|---|
+| `R = 2 * rho * d / s` | Resistência da conexão. `rho` é a resistividade do alumínio, `d` a distância em metros e `s` a bitola em mm². O 2 conta a ida e a volta. |
+| `I = P / V` | Corrente para entregar a potência `P` na tensão `V` de 400 V. |
+| `perda = R * I²` | Potência perdida na conexão. |
+| `M(s) = a / s + b * s` | Massa total trazida da Terra em função da bitola: `a / s` são os painéis e baterias extras para repor a perda e `b * s` é a massa dos cabos. |
+
+A potência que passa em cada conexão vem do grafo: cada módulo recebe energia do Armazenamento (ARM) pelo menor caminho calculado com Dijkstra.
+
+### 9.2 Análise e otimização
+
+A derivada `M'(s) = -a / s² + b` mostra quanto a massa muda ao engrossar o cabo. Enquanto ela é negativa, engrossar compensa. Quando fica positiva, o cabo passa a pesar mais do que economiza. O ponto ótimo é onde `M'(s) = 0`, ou seja, `s* = raiz(a / b)`, e a derivada segunda positiva confirma que é um mínimo. O sistema também encontra o mesmo ponto por gradiente descendente.
+
+Com os dados da rede, o ponto ótimo fica em 30,03 mm² e a bitola comercial mais próxima é 35 mm². Trocar os cabos de 16 mm² por 35 mm² reduz a perda de 3,43 kW para 1,57 kW, eleva a eficiência de 92,3% para 96,3% e economiza 106 kg de massa total.
+
+A tensão, a bitola instalada e a massa de painéis e baterias por kW são premissas da equipe, registradas como constantes em `modelagem.py`.
+
+## 10. Simulações operacionais
+
+| Simulação | O que responde |
+|---|---|
+| Falha em uma conexão | Quais módulos ficam sem energia e quais rotas ficam mais longas. |
+| Módulo em manutenção | Como a energia é redistribuída quando um módulo para de repassá-la. |
+| Racionamento de energia | Quais módulos continuam ligados, seguindo a prioridade, e quanto dura a bateria. |
+| Nova conexão | Se a expansão reduz as conexões críticas e quanto cabo ela custa. |
+
+Cada simulação trabalha em uma cópia da rede, sem alterar a original. Um exemplo completo está em `arquivos_auxiliares/exemplo_execucao.txt`.
+
+## 11. Execução do sistema
 
 Para executar o SIGIC, é necessário ter Python 3 instalado.
 
@@ -148,14 +207,14 @@ O menu principal será exibido no terminal. Digite o número correspondente à f
 
 Para encerrar, selecione a opção `0`.
 
-## 10. Execução dos testes
+## 12. Execução dos testes
 
-O arquivo `test_grafos.py` contém verificações automatizadas utilizando a instrução `assert`.
+O arquivo `test_sigic.py` contém verificações automatizadas utilizando a instrução `assert`.
 
 Para executar os testes, utilize:
 
 ```bash
-python test_grafos.py
+python test_sigic.py
 ```
 
 Quando todas as verificações forem aprovadas, será exibida a mensagem:
@@ -164,20 +223,10 @@ Quando todas as verificações forem aprovadas, será exibida a mensagem:
 Todos os testes passaram.
 ```
 
-## 11. Dados de exemplo e integração
-
-A implementação atual utiliza uma rede de exemplo definida em `exemplo_grafos.py`, com dez módulos e doze conexões.
-
-Esses dados são provisórios e servem para demonstrar o funcionamento dos algoritmos e das funcionalidades do sistema.
-
-A integração definitiva deverá considerar os módulos, as conexões, os parâmetros operacionais e as informações da infraestrutura definidos pela equipe.
-
-## 12. Considerações finais
+## 13. Considerações finais
 
 O SIGIC aplica conceitos fundamentais da Ciência da Computação na representação e análise de uma infraestrutura interconectada.
 
-A utilização de estruturas de dados, algoritmos de busca e caminhos mínimos permite explorar diferentes aspectos da conectividade e da disponibilidade da rede.
+A utilização de estruturas de dados, algoritmos de busca e caminhos mínimos, somada à modelagem matemática e às simulações, permite avaliar a conectividade, a eficiência energética e a disponibilidade da rede.
 
 A implementação foi organizada em arquivos separados, favorecendo a modularização, a manutenção e a integração das contribuições dos integrantes da equipe.
-
-O projeto permanece em desenvolvimento, aguardando a integração das demais partes previstas na atividade.
