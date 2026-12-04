@@ -48,6 +48,8 @@ A implementação reúne o sistema principal, a definição da rede, os algoritm
 | `simulacoes.py` | Simulações de falha, manutenção, racionamento e expansão. |
 | `test_sigic.py` | Testes por meio de verificações com `assert`. |
 | `rede_colonia.pdf` | Relatório de definição da rede, com o mapa dos módulos e conexões. |
+| `documentacao_complementar.pdf` | Relatório de sustentabilidade e governança da infraestrutura. |
+| `link_video.txt` | Link do vídeo de apresentação. |
 | `arquivos_auxiliares/modulos.csv` | Módulos e suas características. |
 | `arquivos_auxiliares/conexoes.csv` | Conexões com distância e tempo. |
 | `arquivos_auxiliares/exemplo_execucao.txt` | Exemplo de execução do sistema. |
@@ -227,8 +229,8 @@ Todos os testes passaram.
 As análises do SIGIC foram usadas para propor melhorias na infraestrutura da colônia:
 
 - **Pontos frágeis:** a ligação GER–ARM é a única ponte entre a geração e o resto da base. Simulando duas conexões novas (GER–HAB e COM–LAB), as conexões críticas caem de 3 para 1.
-- **Prioridades:** os módulos foram divididos em quatro níveis. Habitação, oxigênio e centro médico nunca são desligados, e o laboratório é o primeiro corte em caso de falta de energia.
-- **Energia:** com o modo economia, a autonomia da bateria sobe de 4,6 para quase 8 horas.
+- **Prioridades:** a análise detalha as três prioridades do sistema em quatro níveis: a prioridade Crítica vira os níveis 1 (suporte à vida) e 2 (geração, armazenamento e controle), a Alta é o nível 3 e a Média é o nível 4. Habitação, oxigênio e centro médico nunca são desligados, e o laboratório é o primeiro corte em caso de falta de energia.
+- **Energia:** com o modo economia, a autonomia da bateria sobe de 4,6 para quase 8 horas. Essa conta usa só os 190 kWh acima da reserva de alerta (50 kWh) e o consumo dos módulos. As simulações do menu usam os 240 kWh e somam as perdas nos cabos, por isso mostram 5,3 horas com tudo ligado e 8,6 horas no racionamento com 28 kW.
 - **Governança:** o sistema sugere rotas e cortes, mas decisões que afetam suporte à vida passam pelo Centro de Controle.
 
 A análise completa está em `documentacao_complementar.pdf`.
