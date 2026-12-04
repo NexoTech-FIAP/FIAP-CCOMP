@@ -9,6 +9,7 @@ Repositório de atividades e projetos do curso de Ciência da Computação da FI
 | Fase 1 | [Verificação de pré-decolagem da nave AURORA](1CCOMP/FASE1-ATIVIDADE/README.md) | Notebook que simula e analisa a telemetria de decolagem, incluindo sensores, integridade estrutural e autonomia energética. |
 | Fase 2 | [MGPEB](1CCOMP/FASE2-ATIVIDADE/README.md) | Protótipo em Python para gerenciar módulos e pousos com busca linear, Insertion Sort, fila de processamento e pilha de alertas. |
 | Fase 3 | [Aurora Siger](1CCOMP/FASE3-ATIVIDADE/README.md) | Sistema de análise energética da Colônia Aurora. Simula 24 horas de geração e consumo, aplica regras de economia e estima a geração eólica por regressão linear. |
+| Fase 4 | [SIGIC](1CCOMP/FASE4-ATIVIDADE/README.md) | Sistema de gerenciamento da infraestrutura da colônia. Representa a rede como grafo, aplica BFS, DFS e Dijkstra, modela a perda de energia nos cabos e simula falhas, manutenção, racionamento e expansão. |
 | Global Solution 2026.2 | [Nexcondo](1CCOMP/GLOBAL-SOLUTION-1/README.md) | Help desk de condomínio para registrar e consultar chamados por protocolo, acompanhar a triagem e o histórico e visualizar indicadores de atendimento. |
 
 ## Como executar
@@ -44,6 +45,16 @@ python 1CCOMP/FASE3-ATIVIDADE/test_sistema.py
 
 O notebook usa também pandas e Matplotlib para gerar tabelas e gráficos. As instruções de instalação estão no [README da Fase 3](1CCOMP/FASE3-ATIVIDADE/README.md#notebook-de-análise). [Notebook de análise de dados](1CCOMP/FASE3-ATIVIDADE/notebooks/analise_dados.ipynb)
 
+### Fase 4 · SIGIC
+
+O sistema usa apenas a biblioteca padrão do Python.
+
+```bash
+cd 1CCOMP/FASE4-ATIVIDADE
+python codigo_fonte.py
+python test_sigic.py
+```
+
 ### Global Solution · Nexcondo
 
 O sistema de terminal usa Python 3.8 ou superior e a biblioteca padrão. A partir da raiz, entre na pasta do projeto e execute o menu ou os testes.
@@ -64,6 +75,7 @@ FIAP-CCOMP/
 │   ├── FASE1-ATIVIDADE/
 │   ├── FASE2-ATIVIDADE/
 │   ├── FASE3-ATIVIDADE/
+│   ├── FASE4-ATIVIDADE/
 │   └── GLOBAL-SOLUTION-1/
 │       ├── data/
 │       ├── docs/
